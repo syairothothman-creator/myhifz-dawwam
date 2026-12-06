@@ -1,62 +1,661 @@
-<!-- ... existing code ... -->
-    window.closeInstallAppModal = function() {
-      document.getElementById('install-app-modal').classList.add('hidden');
-    };
+<!DOCTYPE html>
+<html lang="ms" class="light" style="color-scheme: light;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="color-scheme" content="light only">
+  <meta name="theme-color" content="#064e3b">
+  <title>MyHifz Dawwam — Rekod Hafazan & Murajaah Al-Quran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light only; }
+    html, body {
+      min-height: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-arabic { font-family: 'Amiri', serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    window.downloadStandaloneAppHtml = async function() {
-      // Tutup semua modal sekunder pada DOM semasa sebelum menjana fail HTML tulen
-      ['install-app-modal', 'drive-backup-modal', 'profile-setup-modal', 'confirm-modal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
+  <!-- ==================== MODAL LOG MASUK / DAFTAR AKAUN BAHARU ==================== -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-lg p-5 sm:p-7 my-auto">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md">حفظ</div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">MyHifz Dawwam 2026</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Hamalah al-Quran</h1>
+          </div>
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <button type="button" onclick="setLanguage('ms')" id="lang-btn-ms" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white">BM</button>
+          <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-lg text-slate-600">EN</button>
+          <button type="button" onclick="setLanguage('ar')" id="lang-btn-ar" class="px-2.5 py-1 rounded-lg text-slate-600">عربي</button>
+        </div>
+      </div>
 
-      const clonedDoc = document.documentElement.cloneNode(true);
-      ['install-app-modal', 'drive-backup-modal', 'profile-setup-modal', 'confirm-modal'].forEach(id => {
-        const el = clonedDoc.querySelector('#' + id);
-        if (el) {
-          el.classList.add('hidden');
-          el.style.display = 'none';
+      <!-- Tab Daftar / Log Masuk -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-5">
+        <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition">
+          Daftar Akaun Baharu
+        </button>
+        <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+          Log Masuk Akaun Sedia Ada
+        </button>
+      </div>
+
+      <!-- Borang Log Masuk -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Username)</label>
+          <input type="text" id="login-username" required placeholder="Contoh: ahmad_hafiz" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan</label>
+          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm">
+        </div>
+        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition">
+          Log Masuk & Buka Rekod &rarr;
+        </button>
+      </form>
+
+      <!-- Borang Pendaftaran Akaun Baharu -->
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Login) *</label>
+            <input type="text" id="reg-username" required placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan *</label>
+            <input type="password" id="reg-password" required minlength="4" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Murid *</label>
+          <input type="text" id="reg-fullname" required placeholder="Nama penuh seperti dalam rekod" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Halaqah *</label>
+            <input type="text" id="reg-class" required placeholder="cth: 3 Ibnu Kathir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah / Institusi *</label>
+            <input type="text" id="reg-school" required placeholder="Nama sekolah / maahad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori / Tingkatan</label>
+            <select id="reg-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Tingkatan 1 (Juz 1–6)">Tingkatan 1 (Juz 1–6)</option>
+              <option value="Tingkatan 2 (Juz 7–12)">Tingkatan 2 (Juz 7–12)</option>
+              <option value="Tingkatan 3 (Juz 13–18)">Tingkatan 3 (Juz 13–18)</option>
+              <option value="Tingkatan 4 (Juz 19–24)">Tingkatan 4 (Juz 19–24)</option>
+              <option value="Tingkatan 5 (Juz 25–30)">Tingkatan 5 (Juz 25–30)</option>
+              <option value="Khatam 30 Juzuk">Khatam 30 Juzuk</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh Mula Program</label>
+            <input type="date" id="reg-start-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div id="reg-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition">
+          Daftar Akaun & Teruskan &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PASANG APP (TERTUTUP SECARA LALAI) ==================== -->
+  <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
+      <button type="button" onclick="closeInstallAppModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">&times;</button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold">حفظ</div>
+        <div>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">PWA & Offline Ready</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Pasang MyHifz Dawwam</h3>
+        </div>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900 mb-1">1. Telefon Android (Google Chrome)</p>
+          <p>Tekan ikon <strong>3 titik (&vellip;)</strong> di penjuru kanan atas pelayar Chrome, kemudian pilih <strong>&ldquo;Add to Home screen&rdquo;</strong> atau <strong>&ldquo;Install app&rdquo;</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-bold text-slate-900 mb-1">2. iPhone / iPad (Safari)</p>
+          <p>Tekan ikon <strong>Kongsi / Share</strong> di bahagian bawah Safari, skrol ke bawah dan pilih <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER UTAMA ==================== -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold shrink-0">حفظ</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">MyHifz Dawwam</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Auto-Simpan
+            </span>
+          </div>
+          <p id="header-student-info" class="text-xs text-emerald-200 truncate">Sila log masuk untuk memulakan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openInstallAppModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow transition">
+          Pasang App
+        </button>
+        <button type="button" onclick="logoutAccount()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition">
+          Log Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KANDUNGAN UTAMA ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4 pb-24 space-y-5">
+
+    <!-- Kad Ringkasan Kemajuan -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Kemajuan Keseluruhan</p>
+        <p id="stat-overall-pct" class="text-2xl font-extrabold text-emerald-800 mt-1">0%</p>
+        <p id="stat-days-done" class="text-xs text-slate-500 mt-0.5">0 / 30 Hari Lengkap</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Sesi Murajaah</p>
+        <p id="stat-murajaah-count" class="text-2xl font-extrabold text-teal-700 mt-1">0 / 120</p>
+        <p class="text-xs text-slate-500 mt-0.5">4 Sesi &times; 30 Hari</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Tilawah Harian</p>
+        <p id="stat-tilawah-count" class="text-2xl font-extrabold text-amber-600 mt-1">0 / 30</p>
+        <p class="text-xs text-slate-500 mt-0.5">&frac12; Juzuk Setiap Hari</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Hafazan Baharu</p>
+        <p id="stat-hifz-count" class="text-2xl font-extrabold text-indigo-700 mt-1">0 / 30</p>
+        <p class="text-xs text-slate-500 mt-0.5">Hari Tasmi' Baharu</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: HARI INI -->
+    <section id="panel-today" class="space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Rekod Harian Aktif</span>
+            <h2 id="today-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Hari Ke-1</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="day-selector" class="text-xs font-bold text-slate-600">Pilih Hari:</label>
+            <select id="day-selector" onchange="selectDay(Number(this.value))" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50"></select>
+          </div>
+        </div>
+
+        <!-- 4 Sesi Murajaah -->
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 mb-2.5">1. Murajaah Hafazan Lama (4 Sesi Harian)</h3>
+          <div id="today-murajaah-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Tilawah Harian -->
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 mb-2.5">2. Tilawah Al-Quran (&frac12; Juzuk Harian)</h3>
+          <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-amber-50/40 cursor-pointer hover:bg-amber-50 transition">
+            <div>
+              <p id="today-tilawah-label" class="font-bold text-sm text-slate-900">Tilawah Juzuk 1 (Separuh Pertama)</p>
+              <p class="text-xs text-slate-500">Tandakan selepas selesai bacaan tilawah harian</p>
+            </div>
+            <input type="checkbox" id="today-tilawah-check" onchange="toggleTodayTilawah(this.checked)" class="w-6 h-6 rounded-lg accent-emerald-700 cursor-pointer">
+          </label>
+        </div>
+
+        <!-- Hafazan Baharu -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-800">3. Hafazan Baharu & Tasmi'</h3>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 cursor-pointer">
+              <input type="checkbox" id="today-hifz-done" onchange="updateTodayHifz()" class="w-5 h-5 rounded accent-emerald-700">
+              <span>Selesai Tasmi'</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Surah</label>
+              <input type="text" id="today-hifz-surah" oninput="updateTodayHifz()" placeholder="cth: Al-Baqarah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ayat / Muka Surat</label>
+              <input type="text" id="today-hifz-ayat" oninput="updateTodayHifz()" placeholder="cth: Ayat 1–15 / ms 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pengesah (Guru / Ibu Bapa)</label>
+              <input type="text" id="today-verifier" oninput="updateTodayHifz()" placeholder="Nama penyemak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JADUAL 30 HARI -->
+    <section id="panel-schedule" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Jadual Penuh 30 Hari</h2>
+            <p class="text-xs text-slate-500">Klik mana-mana hari untuk mengemas kini rekod secara terus</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                <th class="py-2.5 px-2">Hari</th>
+                <th class="py-2.5 px-2">Murajaah (4 Sesi)</th>
+                <th class="py-2.5 px-2">Tilawah</th>
+                <th class="py-2.5 px-2">Hafazan Baharu</th>
+                <th class="py-2.5 px-2">Pengesah</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROFIL & CETAK -->
+    <section id="panel-profile" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Profil Murid & Pengesahan Akhir</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Penuh Murid</label>
+            <input type="text" id="prof-fullname" oninput="updateProfileField('fullName', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Halaqah</label>
+            <input type="text" id="prof-class" oninput="updateProfileField('className', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Sekolah / Institusi</label>
+            <input type="text" id="prof-school" oninput="updateProfileField('school', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru / Ibu Bapa Pengesah Akhir</label>
+            <input type="text" id="prof-final-verifier" oninput="updateProfileField('finalVerifier', this.value)" placeholder="Nama pengesah akhir program" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow">
+            Cetak / Simpan PDF Rekod
+          </button>
+          <button type="button" onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+            Muat Turun Sandaran (JSON)
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NAVIGASI BAWAH ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
+    <div class="max-w-5xl mx-auto grid grid-cols-3">
+      <button type="button" onclick="switchMainTab('today')" id="nav-btn-today" class="py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700">
+        <span>Hari Ini</span>
+      </button>
+      <button type="button" onclick="switchMainTab('schedule')" id="nav-btn-schedule" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
+        <span>Jadual 30 Hari</span>
+      </button>
+      <button type="button" onclick="switchMainTab('profile')" id="nav-btn-profile" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
+        <span>Profil & Cetak</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-box" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const DB_KEY = 'myhifz_dawwam_accounts_db_v1';
+    const SESSION_KEY = 'myhifz_dawwam_active_user_v1';
+
+    let currentUser = null;
+    let selectedDay = 1;
+
+    function loadDB() {
+      try {
+        return JSON.parse(localStorage.getItem(DB_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveDB(db) {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function createEmptyDays() {
+      const days = {};
+      for (let i = 1; i <= 30; i++) {
+        days[i] = {
+          murajaah: [false, false, false, false],
+          tilawah: false,
+          hifzDone: false,
+          hifzSurah: '',
+          hifzAyat: '',
+          verifier: ''
+        };
+      }
+      return days;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function switchAuthMode(mode) {
+      const regForm = document.getElementById('register-form');
+      const logForm = document.getElementById('login-form');
+      const tabReg = document.getElementById('auth-tab-register');
+      const tabLog = document.getElementById('auth-tab-login');
+      if (mode === 'login') {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition';
+        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        logForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition';
+        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const fullName = document.getElementById('reg-fullname').value.trim();
+      const className = document.getElementById('reg-class').value.trim();
+      const school = document.getElementById('reg-school').value.trim();
+      const grade = document.getElementById('reg-grade').value;
+      const startDate = document.getElementById('reg-start-date').value || new Date().toISOString().slice(0, 10);
+
+      const errBox = document.getElementById('reg-error-box');
+      const db = loadDB();
+      if (db[username]) {
+        errBox.textContent = 'Nama pengguna ini telah didaftarkan. Sila pilih nama pengguna lain atau log masuk.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+
+      db[username] = {
+        username,
+        password,
+        fullName,
+        className,
+        school,
+        grade,
+        startDate,
+        finalVerifier: '',
+        days: createEmptyDays()
+      };
+      saveDB(db);
+      localStorage.setItem(SESSION_KEY, username);
+      currentUser = db[username];
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      renderAll();
+      showToast('Akaun berjaya didaftarkan & auto-simpan aktif!');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error-box');
+      const db = loadDB();
+      if (!db[username] || db[username].password !== password) {
+        errBox.textContent = 'Nama pengguna atau kata laluan tidak sepadan.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      localStorage.setItem(SESSION_KEY, username);
+      currentUser = db[username];
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      renderAll();
+      showToast('Selamat kembali, ' + currentUser.fullName + '!');
+    }
+
+    function logoutAccount() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+
+    function autoSaveCurrentUser() {
+      if (!currentUser) return;
+      const db = loadDB();
+      db[currentUser.username] = currentUser;
+      saveDB(db);
+      renderStats();
+      renderSchedule();
+    }
+
+    function selectDay(dayNum) {
+      selectedDay = dayNum;
+      document.getElementById('day-selector').value = String(dayNum);
+      renderToday();
+    }
+
+    function toggleMurajaah(idx, checked) {
+      if (!currentUser) return;
+      currentUser.days[selectedDay].murajaah[idx] = checked;
+      autoSaveCurrentUser();
+    }
+
+    function toggleTodayTilawah(checked) {
+      if (!currentUser) return;
+      currentUser.days[selectedDay].tilawah = checked;
+      autoSaveCurrentUser();
+    }
+
+    function updateTodayHifz() {
+      if (!currentUser) return;
+      const d = currentUser.days[selectedDay];
+      d.hifzDone = document.getElementById('today-hifz-done').checked;
+      d.hifzSurah = document.getElementById('today-hifz-surah').value;
+      d.hifzAyat = document.getElementById('today-hifz-ayat').value;
+      d.verifier = document.getElementById('today-verifier').value;
+      autoSaveCurrentUser();
+    }
+
+    function updateProfileField(field, val) {
+      if (!currentUser) return;
+      currentUser[field] = val;
+      autoSaveCurrentUser();
+      document.getElementById('header-student-info').textContent = `${currentUser.fullName} • ${currentUser.className}`;
+    }
+
+    function renderStats() {
+      if (!currentUser) return;
+      let mCount = 0, tCount = 0, hCount = 0, fullDays = 0;
+      for (let i = 1; i <= 30; i++) {
+        const d = currentUser.days[i];
+        const mDone = d.murajaah.filter(Boolean).length;
+        mCount += mDone;
+        if (d.tilawah) tCount++;
+        if (d.hifzDone) hCount++;
+        if (mDone === 4 && d.tilawah) fullDays++;
+      }
+      const totalTasks = 120 + 30 + 30;
+      const doneTasks = mCount + tCount + hCount;
+      const pct = Math.round((doneTasks / totalTasks) * 100);
+
+      document.getElementById('stat-overall-pct').textContent = pct + '%';
+      document.getElementById('stat-days-done').textContent = `${fullDays} / 30 Hari Lengkap`;
+      document.getElementById('stat-murajaah-count').textContent = `${mCount} / 120`;
+      document.getElementById('stat-tilawah-count').textContent = `${tCount} / 30`;
+      document.getElementById('stat-hifz-count').textContent = `${hCount} / 30`;
+    }
+
+    function renderToday() {
+      if (!currentUser) return;
+      const d = currentUser.days[selectedDay];
+      document.getElementById('today-title').textContent = `Hari Ke-${selectedDay}`;
+
+      const juzNum = Math.ceil(selectedDay / 2);
+      const halfText = selectedDay % 2 === 1 ? 'Separuh Pertama' : 'Separuh Kedua';
+      document.getElementById('today-tilawah-label').textContent = `Tilawah Juzuk ${juzNum} (${halfText})`;
+      document.getElementById('today-tilawah-check').checked = !!d.tilawah;
+
+      const grid = document.getElementById('today-murajaah-grid');
+      const labels = ['Sesi 1 (Subuh / Pagi)', 'Sesi 2 (Zohor / Tengah Hari)', 'Sesi 3 (Asar / Petang)', 'Sesi 4 (Maghrib / Malam)'];
+      grid.innerHTML = labels.map((lbl, idx) => `
+        <label class="flex items-center justify-between p-3.5 rounded-2xl border ${d.murajaah[idx] ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} cursor-pointer transition">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">${lbl}</span>
+          <input type="checkbox" ${d.murajaah[idx] ? 'checked' : ''} onchange="toggleMurajaah(${idx}, this.checked)" class="w-5 h-5 rounded accent-emerald-700 cursor-pointer">
+        </label>
+      `).join('');
+
+      document.getElementById('today-hifz-done').checked = !!d.hifzDone;
+      document.getElementById('today-hifz-surah').value = d.hifzSurah || '';
+      document.getElementById('today-hifz-ayat').value = d.hifzAyat || '';
+      document.getElementById('today-verifier').value = d.verifier || '';
+    }
+
+    function renderSchedule() {
+      if (!currentUser) return;
+      const tbody = document.getElementById('schedule-table-body');
+      let rows = '';
+      for (let i = 1; i <= 30; i++) {
+        const d = currentUser.days[i];
+        const mDone = d.murajaah.filter(Boolean).length;
+        rows += `
+          <tr onclick="selectDay(${i}); switchMainTab('today');" class="hover:bg-emerald-50/60 cursor-pointer">
+            <td class="py-2.5 px-2 font-extrabold text-slate-900">Hari ${i}</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mDone === 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${mDone}/4 Sesi</span></td>
+            <td class="py-2.5 px-2">${d.tilawah ? '<span class="text-emerald-700 font-bold">&#10003; Selesai</span>' : '<span class="text-slate-400">Belum</span>'}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-700">${d.hifzSurah ? `${d.hifzSurah} (${d.hifzAyat || '-'})` : '-'}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-600">${d.verifier || '-'}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rows;
+    }
+
+    function renderAll() {
+      if (!currentUser) return;
+      document.getElementById('header-student-info').textContent = `${currentUser.fullName} • ${currentUser.className}`;
+      document.getElementById('prof-fullname').value = currentUser.fullName || '';
+      document.getElementById('prof-class').value = currentUser.className || '';
+      document.getElementById('prof-school').value = currentUser.school || '';
+      document.getElementById('prof-final-verifier').value = currentUser.finalVerifier || '';
+      renderStats();
+      renderToday();
+      renderSchedule();
+    }
+
+    function switchMainTab(tab) {
+      ['today', 'schedule', 'profile'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('nav-btn-' + t);
+        if (t === tab) {
+          btn.className = 'py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700';
+        } else {
+          btn.className = 'py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent';
         }
       });
+    }
 
-      const obModal = clonedDoc.querySelector('#onboarding-modal');
-      if (obModal) {
-        obModal.classList.remove('hidden');
-        obModal.style.display = '';
-      }
+    function openInstallAppModal() {
+      const m = document.getElementById('install-app-modal');
+      m.style.display = '';
+      m.classList.remove('hidden');
+    }
 
-      const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
-      downloadFile(fullHtml, 'index.html', 'text/html;charset=utf-8;');
-      showToast('Fail aplikasi index.html bersih berjaya dimuat turun.');
-    };
+    function closeInstallAppModal() {
+      const m = document.getElementById('install-app-modal');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
 
-    window.downloadPwaPackageFiles = function() {
-<!-- ... existing code ... -->
-    // ==================== INISIALISASI APLIKASI ====================
+    function exportBackupJson() {
+      if (!currentUser) return;
+      const blob = new Blob([JSON.stringify(currentUser, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `myhifz_${currentUser.username}_backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setLanguage(lang) {
+      ['ms', 'en', 'ar'].forEach(l => {
+        const b = document.getElementById('lang-btn-' + l);
+        b.className = l === lang ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white' : 'px-2.5 py-1 rounded-lg text-slate-600';
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      // Pastikan semua modal sekunder sentiasa tertutup rapat pada permulaan muatan halaman
-      ['install-app-modal', 'drive-backup-modal', 'confirm-modal'].forEach(id => {
-        const modalEl = document.getElementById(id);
-        if (modalEl) {
-          modalEl.classList.add('hidden');
-          modalEl.style.display = 'none';
-        }
-      });
+      // Pastikan modal Pasang App sentiasa tertutup rapat pada permulaan
+      closeInstallAppModal();
 
-      initPwaManifestAndIcon();
-<!-- ... existing code ... -->
-    window.openInstallAppModal = function() {
-      const modal = document.getElementById('install-app-modal');
-      if (deferredInstallPrompt) {
-        document.getElementById('pwa-native-install-box').classList.remove('hidden');
+      const sel = document.getElementById('day-selector');
+      for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `Hari Ke-${i}`;
+        sel.appendChild(opt);
       }
-      modal.style.display = '';
-      modal.classList.remove('hidden');
-    };
 
-    window.closeInstallAppModal = function() {
-      const modal = document.getElementById('install-app-modal');
-      modal.classList.add('hidden');
-      modal.style.display = 'none';
-    };
-<!-- ... existing code ... -->
+      const savedUsername = localStorage.getItem(SESSION_KEY);
+      const db = loadDB();
+      if (savedUsername && db[savedUsername]) {
+        currentUser = db[savedUsername];
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        renderAll();
+      } else {
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
