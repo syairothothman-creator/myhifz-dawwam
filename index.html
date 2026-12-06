@@ -38,25 +38,25 @@
       <div class="flex items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md">حفظ</div>
+      <!-- PANEL DAFTAR AKAUN BAHARU (RINGKAS: USERNAME & KATA LALUAN SAHAJA) -->
+      <div id="auth-panel-register" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider">MyHifz Dawwam 2026</span>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Hamalah al-Quran</h1>
+            <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_username">Nama Pengguna (Login) *</label>
+            <input type="text" id="reg-username" placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium lowercase" />
+          </div>
+          <div>
+            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_password">Kata Laluan *</label>
+            <input type="password" id="reg-password" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium" />
           </div>
         </div>
-        <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
-          <button type="button" onclick="setLanguage('ms')" id="lang-btn-ms" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white">BM</button>
-          <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-lg text-slate-600">EN</button>
-          <button type="button" onclick="setLanguage('ar')" id="lang-btn-ar" class="px-2.5 py-1 rounded-lg text-slate-600">عربي</button>
-        </div>
-      </div>
 
-      <!-- Tab Daftar / Log Masuk -->
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-5">
-        <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition">
-          Daftar Akaun Baharu
-        </button>
-        <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
-          Log Masuk Akaun Sedia Ada
+        <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed" data-i18n="reg_profile_hint">
+          💡 Nama penuh murid, kelas/halaqah, sekolah dan tingkatan boleh dilengkapkan pada butang <strong>Kemaskini Profil</strong> selepas masuk ke papan pemuka.
+        </p>
+
+        <button onclick="registerNewAccount()" class="w-full py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer mt-1" data-i18n="btn_register_start">
+          Daftar Akaun & Teruskan →
         </button>
       </div>
 
@@ -327,55 +327,56 @@
   <!-- ==================== NAVIGASI BAWAH ==================== -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-3">
-      <button type="button" onclick="switchMainTab('today')" id="nav-btn-today" class="py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700">
-        <span>Hari Ini</span>
-      </button>
-      <button type="button" onclick="switchMainTab('schedule')" id="nav-btn-schedule" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
-        <span>Jadual 30 Hari</span>
-      </button>
-      <button type="button" onclick="switchMainTab('profile')" id="nav-btn-profile" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
-        <span>Profil & Cetak</span>
-      </button>
-    </div>
-  </nav>
+    // Daftar Akaun Baharu (Ringkas: Username & Password di muka depan, profil lengkap di dalam)
+    window.registerNewAccount = function() {
+      const usernameRaw = document.getElementById('reg-username').value.trim();
+      const username = usernameRaw.toLowerCase();
+      const password = document.getElementById('reg-password').value;
 
-  <!-- Toast Notifikasi -->
-  <div id="toast-box" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
-
-  <script>
-    const DB_KEY = 'myhifz_dawwam_accounts_db_v1';
-    const SESSION_KEY = 'myhifz_dawwam_active_user_v1';
-
-    let currentUser = null;
-    let selectedDay = 1;
-
-    function loadDB() {
-      try {
-        return JSON.parse(localStorage.getItem(DB_KEY)) || {};
-      } catch (e) {
-        return {};
+      if (!username || username.length < 3 || /\s/.test(username)) {
+        showToast('Sila masukkan Nama Pengguna sekurang-kurangnya 3 huruf tanpa jarak.', 'error');
+        return;
       }
-    }
-
-    function saveDB(db) {
-      try {
-        localStorage.setItem(DB_KEY, JSON.stringify(db));
-      } catch (e) {
-        console.error(e);
+      if (!password || password.length < 4) {
+        showToast('Kata laluan mestilah sekurang-kurangnya 4 aksara.', 'error');
+        return;
       }
-    }
 
-    function createEmptyDays() {
-      const days = {};
-      for (let i = 1; i <= 30; i++) {
-        days[i] = {
-          murajaah: [false, false, false, false],
-          tilawah: false,
-          hifzDone: false,
-          hifzSurah: '',
-          hifzAyat: '',
-          verifier: ''
-        };
+      const accounts = getAccountsIndex();
+      if (accounts[username]) {
+        showToast('Nama pengguna ini telah didaftarkan. Sila pilih nama lain atau Log Masuk.', 'error');
+        return;
+      }
+
+      const displayName = usernameRaw.charAt(0).toUpperCase() + usernameRaw.slice(1);
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      accounts[username] = {
+        username: username,
+        passwordHash: simpleHash(password),
+        name: displayName,
+        createdAt: new Date().toISOString()
+      };
+      saveAccountsIndex(accounts);
+
+      currentUsername = username;
+      localStorage.setItem(ACTIVE_USER_KEY, username);
+
+      appState = createDefaultState();
+      appState.onboarded = true;
+      appState.profile = {
+        name: displayName,
+        className: 'Halaqah / Kelas',
+        school: 'Institusi Tahfiz',
+        level: 'Tingkatan 1 (Juz 1–6)',
+        startDate: todayIso
+      };
+
+      saveState();
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      renderAll();
+      showToast('Akaun berjaya didaftarkan! Sila lengkapkan butiran anda di Kemaskini Profil.', 'success');
+    };
       }
       return days;
     }
@@ -429,13 +430,14 @@
         username,
         password,
         fullName,
-        className,
-        school,
-        grade,
-        startDate,
-        finalVerifier: '',
-        days: createEmptyDays()
-      };
+    window.openProfileSetupModal = function() {
+      document.getElementById('setup-name').value = appState.profile.name || '';
+      document.getElementById('setup-class').value = (appState.profile.className === 'Halaqah / Kelas') ? '' : (appState.profile.className || '');
+      document.getElementById('setup-school').value = (appState.profile.school === 'Institusi Tahfiz') ? '' : (appState.profile.school || '');
+      document.getElementById('setup-level').value = appState.profile.level || 'Tingkatan 1 (Juz 1–6)';
+      document.getElementById('setup-startdate').value = appState.profile.startDate || new Date().toISOString().split('T')[0];
+      document.getElementById('profile-setup-modal').classList.remove('hidden');
+    };
       saveDB(db);
       localStorage.setItem(SESSION_KEY, username);
       currentUser = db[username];
