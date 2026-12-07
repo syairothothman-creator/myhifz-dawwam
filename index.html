@@ -34,94 +34,69 @@
 
   <!-- ==================== MODAL LOG MASUK / DAFTAR AKAUN BAHARU ==================== -->
   <div id="onboarding-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-lg p-5 sm:p-7 my-auto">
-      <div class="flex items-center justify-between gap-3 mb-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-5 sm:p-7 my-auto">
+      <div class="flex items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md">حفظ</div>
-      <!-- PANEL DAFTAR AKAUN BAHARU (RINGKAS: USERNAME & KATA LALUAN SAHAJA) -->
-      <div id="auth-panel-register" class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md shrink-0">حفظ</div>
+          <div>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">MyHifz Dawwam 2026</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">Hamalah al-Quran</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
+          <button type="button" id="lang-btn-ms" onclick="setLanguage('ms')" class="px-2 py-1 rounded-lg bg-emerald-800 text-white">BM</button>
+          <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg text-slate-600">EN</button>
+          <button type="button" id="lang-btn-ar" onclick="setLanguage('ar')" class="px-2 py-1 rounded-lg text-slate-600 font-arabic">عربي</button>
+        </div>
+      </div>
+
+      <!-- Tab Pilihan Daftar / Log Masuk -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-5">
+        <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition">
+          Daftar Akaun Baharu
+        </button>
+        <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+          Log Masuk Akaun
+        </button>
+      </div>
+
+      <!-- Borang Pendaftaran Ringkas (Hanya Nama Pengguna & Kata Laluan) -->
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_username">Nama Pengguna (Login) *</label>
-            <input type="text" id="reg-username" placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium lowercase" />
+            <label for="reg-username" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Login) *</label>
+            <input type="text" id="reg-username" required minlength="3" placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium lowercase">
           </div>
           <div>
-            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_password">Kata Laluan *</label>
-            <input type="password" id="reg-password" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium" />
+            <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan *</label>
+            <input type="password" id="reg-password" required minlength="4" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
           </div>
         </div>
 
-        <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed" data-i18n="reg_profile_hint">
-          💡 Nama penuh murid, kelas/halaqah, sekolah dan tingkatan boleh dilengkapkan pada butang <strong>Kemaskini Profil</strong> selepas masuk ke papan pemuka.
+        <p class="text-[11px] text-slate-600 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
+          💡 Nama penuh murid, kelas/halaqah, sekolah dan tingkatan boleh dilengkapkan pada tab <strong>Profil</strong> selepas masuk ke papan pemuka.
         </p>
 
-        <button onclick="registerNewAccount()" class="w-full py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer mt-1" data-i18n="btn_register_start">
-          Daftar Akaun & Teruskan →
+        <div id="reg-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
+          Daftar Akaun & Teruskan &rarr;
         </button>
-      </div>
+      </form>
 
       <!-- Borang Log Masuk -->
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Username)</label>
-          <input type="text" id="login-username" required placeholder="Contoh: ahmad_hafiz" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm">
+          <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Username)</label>
+          <input type="text" id="login-username" required placeholder="Contoh: aisyah12" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm lowercase">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan</label>
-          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 text-sm">
+          <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan</label>
+          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
         </div>
         <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition cursor-pointer">
           Log Masuk & Buka Rekod &rarr;
-        </button>
-      </form>
-
-      <!-- Borang Pendaftaran Akaun Baharu -->
-      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Login) *</label>
-            <input type="text" id="reg-username" required placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan *</label>
-            <input type="password" id="reg-password" required minlength="4" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Murid *</label>
-          <input type="text" id="reg-fullname" required placeholder="Nama penuh seperti dalam rekod" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Halaqah *</label>
-            <input type="text" id="reg-class" required placeholder="cth: 3 Ibnu Kathir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah / Institusi *</label>
-            <input type="text" id="reg-school" required placeholder="Nama sekolah / maahad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori / Tingkatan</label>
-            <select id="reg-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="Tingkatan 1 (Juz 1–6)">Tingkatan 1 (Juz 1–6)</option>
-              <option value="Tingkatan 2 (Juz 7–12)">Tingkatan 2 (Juz 7–12)</option>
-              <option value="Tingkatan 3 (Juz 13–18)">Tingkatan 3 (Juz 13–18)</option>
-              <option value="Tingkatan 4 (Juz 19–24)">Tingkatan 4 (Juz 19–24)</option>
-              <option value="Tingkatan 5 (Juz 25–30)">Tingkatan 5 (Juz 25–30)</option>
-              <option value="Khatam 30 Juzuk">Khatam 30 Juzuk</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh Mula Program</label>
-            <input type="date" id="reg-start-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-          </div>
-        </div>
-        <div id="reg-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition">
-          Daftar Akaun & Teruskan &rarr;
         </button>
       </form>
     </div>
@@ -151,6 +126,9 @@
     </div>
   </div>
 
+  <!-- ==================== NOTIFIKASI TOAST ==================== -->
+  <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold border border-emerald-700"></div>
+
   <!-- ==================== HEADER UTAMA ==================== -->
   <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
@@ -159,7 +137,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">MyHifz Dawwam</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Auto-Simpan
             </span>
           </div>
@@ -292,19 +270,37 @@
     <!-- TAB 3: PROFIL & CETAK -->
     <section id="panel-profile" class="hidden space-y-4">
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-lg font-extrabold text-slate-900">Profil Murid & Pengesahan Akhir</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Kemaskini Profil Murid & Pengesahan Akhir</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Lengkapkan maklumat peribadi murid untuk paparan sijil dan cetakan laporan.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Nama Penuh Murid</label>
-            <input type="text" id="prof-fullname" oninput="updateProfileField('fullName', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <input type="text" id="prof-fullname" oninput="updateProfileField('fullName', this.value)" placeholder="Masukkan nama penuh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Halaqah</label>
-            <input type="text" id="prof-class" oninput="updateProfileField('className', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <input type="text" id="prof-class" oninput="updateProfileField('className', this.value)" placeholder="cth: 3 Ibnu Kathir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Sekolah / Institusi</label>
-            <input type="text" id="prof-school" oninput="updateProfileField('school', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <input type="text" id="prof-school" oninput="updateProfileField('school', this.value)" placeholder="Nama sekolah / maahad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kategori / Tingkatan</label>
+            <select id="prof-grade" onchange="updateProfileField('grade', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="Tingkatan 1 (Juz 1–6)">Tingkatan 1 (Juz 1–6)</option>
+              <option value="Tingkatan 2 (Juz 7–12)">Tingkatan 2 (Juz 7–12)</option>
+              <option value="Tingkatan 3 (Juz 13–18)">Tingkatan 3 (Juz 13–18)</option>
+              <option value="Tingkatan 4 (Juz 19–24)">Tingkatan 4 (Juz 19–24)</option>
+              <option value="Tingkatan 5 (Juz 25–30)">Tingkatan 5 (Juz 25–30)</option>
+              <option value="Khatam 30 Juzuk">Khatam 30 Juzuk</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tarikh Mula Program</label>
+            <input type="date" id="prof-start-date" onchange="updateProfileField('startDate', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru / Ibu Bapa Pengesah Akhir</label>
@@ -327,56 +323,48 @@
   <!-- ==================== NAVIGASI BAWAH ==================== -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-3">
-    // Daftar Akaun Baharu (Ringkas: Username & Password di muka depan, profil lengkap di dalam)
-    window.registerNewAccount = function() {
-      const usernameRaw = document.getElementById('reg-username').value.trim();
-      const username = usernameRaw.toLowerCase();
-      const password = document.getElementById('reg-password').value;
+      <button type="button" id="nav-btn-today" onclick="switchMainTab('today')" class="py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700">
+        <span>Hari Ini</span>
+      </button>
+      <button type="button" id="nav-btn-schedule" onclick="switchMainTab('schedule')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
+        <span>Jadual 30 Hari</span>
+      </button>
+      <button type="button" id="nav-btn-profile" onclick="switchMainTab('profile')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
+        <span>Profil & Cetak</span>
+      </button>
+    </div>
+  </nav>
 
-      if (!username || username.length < 3 || /\s/.test(username)) {
-        showToast('Sila masukkan Nama Pengguna sekurang-kurangnya 3 huruf tanpa jarak.', 'error');
-        return;
+  <!-- ==================== LOGIK APLIKASI & AUTO-SIMPAN ==================== -->
+  <script>
+    const DB_KEY = 'myhifz_dawwam_users_v1';
+    const SESSION_KEY = 'myhifz_dawwam_active_user_v1';
+    let currentUser = null;
+    let selectedDay = 1;
+
+    function loadDB() {
+      try {
+        return JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+      } catch (e) {
+        return {};
       }
-      if (!password || password.length < 4) {
-        showToast('Kata laluan mestilah sekurang-kurangnya 4 aksara.', 'error');
-        return;
-      }
+    }
 
-      const accounts = getAccountsIndex();
-      if (accounts[username]) {
-        showToast('Nama pengguna ini telah didaftarkan. Sila pilih nama lain atau Log Masuk.', 'error');
-        return;
-      }
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
 
-      const displayName = usernameRaw.charAt(0).toUpperCase() + usernameRaw.slice(1);
-      const todayIso = new Date().toISOString().split('T')[0];
-
-      accounts[username] = {
-        username: username,
-        passwordHash: simpleHash(password),
-        name: displayName,
-        createdAt: new Date().toISOString()
-      };
-      saveAccountsIndex(accounts);
-
-      currentUsername = username;
-      localStorage.setItem(ACTIVE_USER_KEY, username);
-
-      appState = createDefaultState();
-      appState.onboarded = true;
-      appState.profile = {
-        name: displayName,
-        className: 'Halaqah / Kelas',
-        school: 'Institusi Tahfiz',
-        level: 'Tingkatan 1 (Juz 1–6)',
-        startDate: todayIso
-      };
-
-      saveState();
-      document.getElementById('onboarding-modal').classList.add('hidden');
-      renderAll();
-      showToast('Akaun berjaya didaftarkan! Sila lengkapkan butiran anda di Kemaskini Profil.', 'success');
-    };
+    function createEmptyDays() {
+      const days = {};
+      for (let i = 1; i <= 30; i++) {
+        days[i] = {
+          murajaah: [false, false, false, false],
+          tilawah: false,
+          hifzDone: false,
+          hifzSurah: '',
+          hifzAyat: '',
+          verifier: ''
+        };
       }
       return days;
     }
@@ -386,7 +374,7 @@
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
     }
 
     function switchAuthMode(mode) {
@@ -409,15 +397,17 @@
 
     function handleRegisterSubmit(e) {
       e.preventDefault();
-      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const rawUsername = document.getElementById('reg-username').value.trim();
+      const username = rawUsername.toLowerCase();
       const password = document.getElementById('reg-password').value;
-      const fullName = document.getElementById('reg-fullname').value.trim();
-      const className = document.getElementById('reg-class').value.trim();
-      const school = document.getElementById('reg-school').value.trim();
-      const grade = document.getElementById('reg-grade').value;
-      const startDate = document.getElementById('reg-start-date').value || new Date().toISOString().slice(0, 10);
 
       const errBox = document.getElementById('reg-error-box');
+      if (username.length < 3 || /\s/.test(username)) {
+        errBox.textContent = 'Nama pengguna mestilah sekurang-kurangnya 3 aksara tanpa jarak.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
       const db = loadDB();
       if (db[username]) {
         errBox.textContent = 'Nama pengguna ini telah didaftarkan. Sila pilih nama pengguna lain atau log masuk.';
@@ -426,24 +416,26 @@
       }
       errBox.classList.add('hidden');
 
+      const displayName = rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
+      const startDate = new Date().toISOString().slice(0, 10);
+
       db[username] = {
         username,
         password,
-        fullName,
-    window.openProfileSetupModal = function() {
-      document.getElementById('setup-name').value = appState.profile.name || '';
-      document.getElementById('setup-class').value = (appState.profile.className === 'Halaqah / Kelas') ? '' : (appState.profile.className || '');
-      document.getElementById('setup-school').value = (appState.profile.school === 'Institusi Tahfiz') ? '' : (appState.profile.school || '');
-      document.getElementById('setup-level').value = appState.profile.level || 'Tingkatan 1 (Juz 1–6)';
-      document.getElementById('setup-startdate').value = appState.profile.startDate || new Date().toISOString().split('T')[0];
-      document.getElementById('profile-setup-modal').classList.remove('hidden');
-    };
+        fullName: displayName,
+        className: 'Halaqah / Kelas',
+        school: 'Institusi Tahfiz',
+        grade: 'Tingkatan 1 (Juz 1–6)',
+        startDate,
+        finalVerifier: '',
+        days: createEmptyDays()
+      };
       saveDB(db);
       localStorage.setItem(SESSION_KEY, username);
       currentUser = db[username];
       document.getElementById('onboarding-modal').classList.add('hidden');
       renderAll();
-      showToast('Akaun berjaya didaftarkan & auto-simpan aktif!');
+      showToast('Akaun berjaya didaftarkan! Lengkapkan butiran di tab Profil.');
     }
 
     function handleLoginSubmit(e) {
@@ -512,7 +504,7 @@
       if (!currentUser) return;
       currentUser[field] = val;
       autoSaveCurrentUser();
-      document.getElementById('header-student-info').textContent = `${currentUser.fullName} • ${currentUser.className}`;
+      document.getElementById('header-student-info').textContent = `${currentUser.fullName || currentUser.username} • ${currentUser.className || 'Halaqah'}`;
     }
 
     function renderStats() {
@@ -586,8 +578,10 @@
       if (!currentUser) return;
       document.getElementById('header-student-info').textContent = `${currentUser.fullName} • ${currentUser.className}`;
       document.getElementById('prof-fullname').value = currentUser.fullName || '';
-      document.getElementById('prof-class').value = currentUser.className || '';
-      document.getElementById('prof-school').value = currentUser.school || '';
+      document.getElementById('prof-class').value = currentUser.className === 'Halaqah / Kelas' ? '' : (currentUser.className || '');
+      document.getElementById('prof-school').value = currentUser.school === 'Institusi Tahfiz' ? '' : (currentUser.school || '');
+      document.getElementById('prof-grade').value = currentUser.grade || 'Tingkatan 1 (Juz 1–6)';
+      document.getElementById('prof-start-date').value = currentUser.startDate || '';
       document.getElementById('prof-final-verifier').value = currentUser.finalVerifier || '';
       renderStats();
       renderToday();
@@ -632,12 +626,11 @@
     function setLanguage(lang) {
       ['ms', 'en', 'ar'].forEach(l => {
         const b = document.getElementById('lang-btn-' + l);
-        b.className = l === lang ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white' : 'px-2.5 py-1 rounded-lg text-slate-600';
+        b.className = l === lang ? 'px-2 py-1 rounded-lg bg-emerald-800 text-white' : 'px-2 py-1 rounded-lg text-slate-600';
       });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Pastikan modal Pasang App sentiasa tertutup rapat pada permulaan
       closeInstallAppModal();
 
       const sel = document.getElementById('day-selector');
