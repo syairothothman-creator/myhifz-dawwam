@@ -1,127 +1,154 @@
 <!DOCTYPE html>
-<html lang="ms" class="light" style="color-scheme: light;">
+<html lang="ms" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="color-scheme" content="light only">
-  <meta name="theme-color" content="#064e3b">
-  <title>MyHifz Dawwam — Rekod Hafazan & Murajaah Al-Quran</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyHifz Dawwam — Aplikasi Kemajuan Hafazan Murid</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Amiri -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light only; }
-    html, body {
-      min-height: 100%;
-      min-height: 100dvh;
-      margin: 0;
-      padding: 0;
-      background-color: #f8fafc !important;
-      color: #0f172a !important;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    .font-arabic { font-family: 'Amiri', serif; }
+    .font-arabic {
+      font-family: 'Amiri', serif;
+    }
     @media print {
       .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      body { background: #fff !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-  <!-- ==================== MODAL LOG MASUK / DAFTAR AKAUN BAHARU ==================== -->
-  <div id="onboarding-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-5 sm:p-7 my-auto">
+  <!-- ==================== MODAL LOG MASUK / DAFTAR RINGKAS ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-6 sm:p-7 my-auto">
+      <!-- Bar Atas: Logo & Pilihan Bahasa Sebenar -->
       <div class="flex items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md shrink-0">حفظ</div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md">
+            حفظ
+          </div>
           <div>
-            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">MyHifz Dawwam 2026</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">Hamalah al-Quran</h2>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold tracking-wider uppercase">
+              MYHIFZ DAWWAM 2026
+            </span>
+            <h1 id="auth-brand-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">
+              Hamalah al-Quran
+            </h1>
           </div>
         </div>
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
-          <button type="button" id="lang-btn-ms" onclick="setLanguage('ms')" class="px-2 py-1 rounded-lg bg-emerald-800 text-white">BM</button>
-          <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg text-slate-600">EN</button>
-          <button type="button" id="lang-btn-ar" onclick="setLanguage('ar')" class="px-2 py-1 rounded-lg text-slate-600 font-arabic">عربي</button>
+        <!-- Butang Tukar Bahasa (BM / EN / عربي) -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+          <button type="button" id="auth-lang-ms" onclick="setLanguage('ms')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white transition cursor-pointer">BM</button>
+          <button type="button" id="auth-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
+          <button type="button" id="auth-lang-ar" onclick="setLanguage('ar')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">عربي</button>
         </div>
       </div>
 
-      <!-- Tab Pilihan Daftar / Log Masuk -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-5">
-        <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition">
+      <!-- Tab Daftar / Log Masuk -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-5">
+        <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition cursor-pointer">
           Daftar Akaun Baharu
         </button>
-        <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
-          Log Masuk Akaun
+        <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          Log Masuk Sedia Ada
         </button>
       </div>
 
-      <!-- Borang Pendaftaran Ringkas (Hanya Nama Pengguna & Kata Laluan) -->
-      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="reg-username" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Login) *</label>
-            <input type="text" id="reg-username" required minlength="3" placeholder="cth: aisyah12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium lowercase">
-          </div>
-          <div>
-            <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan *</label>
-            <input type="password" id="reg-password" required minlength="4" placeholder="Min. 4 aksara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
-          </div>
+      <!-- Mesej Ralat / Makluman -->
+      <div id="auth-feedback" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
+
+      <!-- Borang Daftar Akaun Ringkas (Nama Pengguna & Kata Laluan Sahaja) -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4">
+        <div>
+          <label id="lbl-reg-username" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pengguna (Login) *</label>
+          <input type="text" id="reg-username" required minlength="3" placeholder="cth: aisyah12" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
-
-        <p class="text-[11px] text-slate-600 bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
-          💡 Nama penuh murid, kelas/halaqah, sekolah dan tingkatan boleh dilengkapkan pada tab <strong>Profil</strong> selepas masuk ke papan pemuka.
+        <div>
+          <label id="lbl-reg-password" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Laluan *</label>
+          <input type="password" id="reg-password" required minlength="4" placeholder="Minimum 4 aksara" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <p id="reg-hint-profile" class="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+          * Maklumat lengkap murid (Nama Penuh, Kelas/Halaqah, Sekolah & Tingkatan) boleh dikemas kini di dalam tab <strong>Profil & Cetak</strong> selepas log masuk.
         </p>
-
-        <div id="reg-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
+        <button type="submit" id="btn-submit-register" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
           Daftar Akaun & Teruskan &rarr;
         </button>
       </form>
 
-      <!-- Borang Log Masuk -->
-      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4">
+      <!-- Borang Log Masuk Sedia Ada -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4">
         <div>
-          <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengguna (Username)</label>
-          <input type="text" id="login-username" required placeholder="Contoh: aisyah12" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm lowercase">
+          <label id="lbl-login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pengguna (Login) *</label>
+          <input type="text" id="login-username" required placeholder="Masukkan nama pengguna anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
         <div>
-          <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan</label>
-          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
+          <label id="lbl-login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Laluan *</label>
+          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
-        <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg transition cursor-pointer">
-          Log Masuk & Buka Rekod &rarr;
+        <button type="submit" id="btn-submit-login" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
+          Log Masuk Sekarang &rarr;
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL PASANG APP (TERTUTUP SECARA LALAI) ==================== -->
+  <!-- ==================== MODAL PASANG APP / MUAT TURUN ==================== -->
   <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
-      <button type="button" onclick="closeInstallAppModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">&times;</button>
+      <button type="button" onclick="closeInstallAppModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer">
+        &times;
+      </button>
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold">حفظ</div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold">
+          حفظ
+        </div>
         <div>
-          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">PWA & Offline Ready</span>
-          <h3 class="text-lg font-extrabold text-slate-900">Pasang MyHifz Dawwam</h3>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">PWA & OFFLINE READY</span>
+          <h3 id="install-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">Pasang MyHifz Dawwam</h3>
         </div>
       </div>
       <div class="space-y-3 text-xs text-slate-600">
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <p class="font-bold text-slate-900 mb-1">1. Telefon Android (Google Chrome)</p>
-          <p>Tekan ikon <strong>3 titik (&vellip;)</strong> di penjuru kanan atas pelayar Chrome, kemudian pilih <strong>&ldquo;Add to Home screen&rdquo;</strong> atau <strong>&ldquo;Install app&rdquo;</strong>.</p>
+          <p id="install-android-title" class="font-bold text-slate-900 mb-1">1. Telefon Android (Google Chrome)</p>
+          <p id="install-android-desc">Tekan ikon <strong>3 titik (&#8942;)</strong> di penjuru kanan atas pelayar Chrome, kemudian pilih <strong>&ldquo;Add to Home screen&rdquo;</strong> atau <strong>&ldquo;Install app&rdquo;</strong>.</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-          <p class="font-bold text-slate-900 mb-1">2. iPhone / iPad (Safari)</p>
-          <p>Tekan ikon <strong>Kongsi / Share</strong> di bahagian bawah Safari, skrol ke bawah dan pilih <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</p>
+          <p id="install-ios-title" class="font-bold text-slate-900 mb-1">2. iPhone / iPad (Safari)</p>
+          <p id="install-ios-desc">Tekan ikon <strong>Kongsi / Share</strong> di bahagian bawah Safari, skrol ke bawah dan pilih <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</p>
         </div>
+        <div class="pt-1">
+          <button type="button" id="btn-download-html" onclick="downloadCleanHtml()" class="w-full py-3 px-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer">
+            <span>&#11015;</span> <span id="lbl-download-html">Muat Turun Fail Aplikasi (index.html)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PENGESAHAN SIMPAN (CONFIRM SIMPAN) ==================== -->
+  <div id="confirm-save-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" style="display: none;">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-3 text-xl font-extrabold">&#10003;</div>
+      <h3 id="confirm-save-title" class="text-lg font-extrabold text-slate-900 mb-1.5">Sahkan Simpan Rekod?</h3>
+      <p id="confirm-save-desc" class="text-xs text-slate-600 leading-relaxed mb-5">Adakah anda pasti mahu mengesahkan dan menyimpan semua perubahan rekod ini?</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-confirm-cancel" type="button" onclick="closeConfirmSaveModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+          Batal
+        </button>
+        <button id="btn-confirm-proceed" type="button" onclick="executeConfirmedSave()" class="py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow-md transition cursor-pointer">
+          Ya, Simpan Sekarang
+        </button>
       </div>
     </div>
   </div>
@@ -129,26 +156,37 @@
   <!-- ==================== NOTIFIKASI TOAST ==================== -->
   <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold border border-emerald-700"></div>
 
-  <!-- ==================== HEADER UTAMA ==================== -->
-  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg sticky top-0 z-30 no-print">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold shrink-0">حفظ</div>
-        <div class="min-w-0">
+  <!-- ==================== HEADER UTAMA APLIKASI ==================== -->
+  <header class="bg-emerald-950 text-white sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-800 border border-emerald-700 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold">
+          حفظ
+        </div>
+        <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">MyHifz Dawwam</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Auto-Simpan
+            <span class="font-extrabold text-sm sm:text-base tracking-tight">MyHifz Dawwam</span>
+            <span id="badge-autosave" class="px-2 py-0.5 rounded-full bg-emerald-800/90 text-emerald-200 text-[10px] font-semibold">
+              &bull; Auto-Simpan
             </span>
           </div>
-          <p id="header-student-info" class="text-xs text-emerald-200 truncate">Sila log masuk untuk memulakan</p>
+          <p id="header-student-summary" class="text-[11px] text-emerald-200 truncate max-w-[200px] sm:max-w-xs">
+            Sila log masuk...
+          </p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openInstallAppModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow transition">
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Penukar Bahasa (BM / EN / عربي) -->
+        <div class="flex items-center bg-emerald-900/90 p-1 rounded-xl border border-emerald-800 text-[11px] font-bold">
+          <button type="button" id="top-lang-ms" onclick="setLanguage('ms')" class="px-2 py-1 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer">BM</button>
+          <button type="button" id="top-lang-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-lg text-emerald-200 hover:text-white transition cursor-pointer">EN</button>
+          <button type="button" id="top-lang-ar" onclick="setLanguage('ar')" class="px-2 py-1 rounded-lg text-emerald-200 hover:text-white transition cursor-pointer">عربي</button>
+        </div>
+        <button type="button" id="btn-top-install" onclick="openInstallAppModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs shadow transition cursor-pointer">
           Pasang App
         </button>
-        <button type="button" onclick="logoutAccount()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/15 transition">
+        <button type="button" id="btn-top-logout" onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-100 border border-emerald-700 font-semibold text-xs transition cursor-pointer">
           Log Keluar
         </button>
       </div>
@@ -156,195 +194,526 @@
   </header>
 
   <!-- ==================== KANDUNGAN UTAMA ==================== -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4 pb-24 space-y-5">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-24 space-y-5">
 
-    <!-- Kad Ringkasan Kemajuan -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Kemajuan Keseluruhan</p>
-        <p id="stat-overall-pct" class="text-2xl font-extrabold text-emerald-800 mt-1">0%</p>
-        <p id="stat-days-done" class="text-xs text-slate-500 mt-0.5">0 / 30 Hari Lengkap</p>
+    <!-- Kad Ringkasan Statistik 4 Kolum -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+        <p id="stat-lbl-overall" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pencapaian Keseluruhan</p>
+        <p id="stat-overall-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0%</p>
+        <p id="stat-overall-sub" class="text-[11px] text-slate-500 mt-0.5">0 / 90 tugasan selesai</p>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Sesi Murajaah</p>
-        <p id="stat-murajaah-count" class="text-2xl font-extrabold text-teal-700 mt-1">0 / 120</p>
-        <p class="text-xs text-slate-500 mt-0.5">4 Sesi &times; 30 Hari</p>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+        <p id="stat-lbl-murajaah" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Murajaah Hafazan</p>
+        <p id="stat-murajaah-count" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0 / 30</p>
+        <p id="stat-murajaah-sub" class="text-[11px] text-slate-500 mt-0.5">Hari selesai murajaah</p>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Tilawah Harian</p>
-        <p id="stat-tilawah-count" class="text-2xl font-extrabold text-amber-600 mt-1">0 / 30</p>
-        <p class="text-xs text-slate-500 mt-0.5">&frac12; Juzuk Setiap Hari</p>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+        <p id="stat-lbl-tilawah" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tilawah al-Quran</p>
+        <p id="stat-tilawah-count" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0 / 30</p>
+        <p id="stat-tilawah-sub" class="text-[11px] text-slate-500 mt-0.5">Sasaran khatam 1 juzuk/hari</p>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <p class="text-[11px] font-bold text-slate-500 uppercase">Hafazan Baharu</p>
-        <p id="stat-hifz-count" class="text-2xl font-extrabold text-indigo-700 mt-1">0 / 30</p>
-        <p class="text-xs text-slate-500 mt-0.5">Hari Tasmi' Baharu</p>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+        <p id="stat-lbl-hifz" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hafazan Baharu</p>
+        <p id="stat-hifz-count" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 mt-1">0 / 30</p>
+        <p id="stat-hifz-sub" class="text-[11px] text-slate-500 mt-0.5">Hari tasmi' disahkan</p>
       </div>
     </section>
 
-    <!-- TAB 1: HARI INI -->
-    <section id="panel-today" class="space-y-4">
-      <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+    <!-- TAB 1: REKOD HARIAN (HARI INI) -->
+    <section id="view-today" class="space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Rekod Harian Aktif</span>
-            <h2 id="today-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Hari Ke-1</h2>
+            <span id="badge-active-record" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Rekod Harian Aktif</span>
+            <h2 id="today-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Hari Ke-1</h2>
           </div>
           <div class="flex items-center gap-2">
-            <label for="day-selector" class="text-xs font-bold text-slate-600">Pilih Hari:</label>
-            <select id="day-selector" onchange="selectDay(Number(this.value))" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50"></select>
+            <label for="day-selector" id="lbl-select-day" class="text-xs font-bold text-slate-600">Pilih Hari:</label>
+            <select id="day-selector" onchange="changeSelectedDay(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
           </div>
         </div>
 
-        <!-- 4 Sesi Murajaah -->
-        <div>
-          <h3 class="text-sm font-extrabold text-slate-800 mb-2.5">1. Murajaah Hafazan Lama (4 Sesi Harian)</h3>
-          <div id="today-murajaah-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-
-        <!-- Tilawah Harian -->
-        <div>
-          <h3 class="text-sm font-extrabold text-slate-800 mb-2.5">2. Tilawah Al-Quran (&frac12; Juzuk Harian)</h3>
-          <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-amber-50/40 cursor-pointer hover:bg-amber-50 transition">
-            <div>
-              <p id="today-tilawah-label" class="font-bold text-sm text-slate-900">Tilawah Juzuk 1 (Separuh Pertama)</p>
-              <p class="text-xs text-slate-500">Tandakan selepas selesai bacaan tilawah harian</p>
-            </div>
-            <input type="checkbox" id="today-tilawah-check" onchange="toggleTodayTilawah(this.checked)" class="w-6 h-6 rounded-lg accent-emerald-700 cursor-pointer">
+        <!-- 1. Murajaah Hafazan Lama -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-900 text-[10px] font-bold mb-1">1. MURAJAAH</span>
+            <h3 id="card-murajaah-title" class="font-bold text-slate-900 text-sm sm:text-base">Murajaah Hafazan Lama (1 Juzuk / Hari)</h3>
+            <p id="card-murajaah-desc" class="text-xs text-slate-600 mt-0.5">Mengulang hafazan sedia ada secara lancar dan bertajwid.</p>
+          </div>
+          <label class="inline-flex items-center cursor-pointer mt-1">
+            <input type="checkbox" id="today-murajaah" onchange="toggleTodayTask('murajaah')" class="w-6 h-6 rounded-lg accent-emerald-700 cursor-pointer">
           </label>
         </div>
 
-        <!-- Hafazan Baharu -->
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">3. Hafazan Baharu & Tasmi'</h3>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 cursor-pointer">
-              <input type="checkbox" id="today-hifz-done" onchange="updateTodayHifz()" class="w-5 h-5 rounded accent-emerald-700">
-              <span>Selesai Tasmi'</span>
+        <!-- 2. Tilawah al-Quran -->
+        <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 flex items-start justify-between gap-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-teal-200/70 text-teal-900 text-[10px] font-bold mb-1">2. TILAWAH</span>
+            <h3 id="card-tilawah-title" class="font-bold text-slate-900 text-sm sm:text-base">Tilawah al-Quran (1 Juzuk / Hari)</h3>
+            <p id="card-tilawah-desc" class="text-xs text-slate-600 mt-0.5">Bacaan al-Quran bertajwid untuk sasaran khatam 30 juzuk.</p>
+          </div>
+          <label class="inline-flex items-center cursor-pointer mt-1">
+            <input type="checkbox" id="today-tilawah" onchange="toggleTodayTask('tilawah')" class="w-6 h-6 rounded-lg accent-teal-700 cursor-pointer">
+          </label>
+        </div>
+
+        <!-- 3. Hafazan Baharu & Tasmi' -->
+        <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-3">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-200/70 text-indigo-900 text-[10px] font-bold mb-1">3. HAFAZAN BAHARU & TASMI'</span>
+              <h3 id="card-hifz-title" class="font-bold text-slate-900 text-sm sm:text-base">Rekod Surah, Ayat & Pengesahan Tasmi'</h3>
+              <p id="card-hifz-desc" class="text-xs text-slate-600 mt-0.5">Catatkan surah baharu yang dihafaz dan tandakan selesai tasmi'.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer mt-1">
+              <span id="lbl-tasmi-done" class="text-xs font-bold text-indigo-900">Selesai Tasmi'</span>
+              <input type="checkbox" id="today-hifz-done" onchange="toggleTodayTask('hifzDone')" class="w-6 h-6 rounded-lg accent-indigo-700 cursor-pointer">
             </label>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Surah</label>
-              <input type="text" id="today-hifz-surah" oninput="updateTodayHifz()" placeholder="cth: Al-Baqarah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <label id="lbl-hifz-surah" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Surah</label>
+              <input type="text" id="today-surah" oninput="updateTodayHifz()" placeholder="cth: Al-Mulk" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ayat / Muka Surat</label>
-              <input type="text" id="today-hifz-ayat" oninput="updateTodayHifz()" placeholder="cth: Ayat 1–15 / ms 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+              <label id="lbl-hifz-ayat" class="block text-[11px] font-bold text-slate-600 mb-1">Ayat / Muka Surat</label>
+              <input type="text" id="today-ayat" oninput="updateTodayHifz()" placeholder="cth: Ayat 1 - 15" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pengesah (Guru / Ibu Bapa)</label>
+              <label id="lbl-hifz-verifier" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pengesah (Guru / Ibu Bapa)</label>
               <input type="text" id="today-verifier" oninput="updateTodayHifz()" placeholder="Nama penyemak" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
             </div>
           </div>
+        </div>
+
+        <!-- Butang Simpan Rekod Harian (dengan Pop-up Pengesahan) -->
+        <div class="pt-1 flex justify-end">
+          <button id="btn-save-today" type="button" onclick="promptConfirmSave('today')" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
+            Simpan Rekod Harian
+          </button>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: JADUAL 30 HARI -->
-    <section id="panel-schedule" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+    <section id="view-schedule" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Jadual Penuh 30 Hari</h2>
-            <p class="text-xs text-slate-500">Klik mana-mana hari untuk mengemas kini rekod secara terus</p>
+            <h2 id="sched-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Jadual Kemajuan 30 Hari</h2>
+            <p id="sched-sub" class="text-xs text-slate-500">Klik mana-mana hari untuk mengemas kini rekod secara pantas.</p>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                <th class="py-2.5 px-2">Hari</th>
-                <th class="py-2.5 px-2">Murajaah (4 Sesi)</th>
-                <th class="py-2.5 px-2">Tilawah</th>
-                <th class="py-2.5 px-2">Hafazan Baharu</th>
-                <th class="py-2.5 px-2">Pengesah</th>
-              </tr>
-            </thead>
-            <tbody id="schedule-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <div id="schedule-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
       </div>
     </section>
 
     <!-- TAB 3: PROFIL & CETAK -->
-    <section id="panel-profile" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Kemaskini Profil Murid & Pengesahan Akhir</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Lengkapkan maklumat peribadi murid untuk paparan sijil dan cetakan laporan.</p>
+    <section id="view-profile" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 id="prof-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Maklumat Murid & Laporan Rasmi</h2>
+          <p id="prof-sub" class="text-xs text-slate-500">Lengkapkan butiran diri murid untuk paparan sijil dan cetakan laporan.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Penuh Murid</label>
-            <input type="text" id="prof-fullname" oninput="updateProfileField('fullName', this.value)" placeholder="Masukkan nama penuh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <label id="lbl-prof-fullname" class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Murid</label>
+            <input type="text" id="prof-fullname" placeholder="Nama penuh seperti dalam kad pengenalan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Halaqah</label>
-            <input type="text" id="prof-class" oninput="updateProfileField('className', this.value)" placeholder="cth: 3 Ibnu Kathir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <label id="lbl-prof-class" class="block text-xs font-bold text-slate-700 mb-1">Kelas / Halaqah</label>
+            <input type="text" id="prof-class" placeholder="cth: 3 Ibnu Kathir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Sekolah / Institusi</label>
-            <input type="text" id="prof-school" oninput="updateProfileField('school', this.value)" placeholder="Nama sekolah / maahad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <label id="lbl-prof-school" class="block text-xs font-bold text-slate-700 mb-1">Sekolah / Institusi</label>
+            <input type="text" id="prof-school" placeholder="Nama sekolah / maahad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Kategori / Tingkatan</label>
-            <select id="prof-grade" onchange="updateProfileField('grade', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white">
+            <label id="lbl-prof-grade" class="block text-xs font-bold text-slate-700 mb-1">Kategori / Tingkatan</label>
+            <select id="prof-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
               <option value="Tingkatan 1 (Juz 1–6)">Tingkatan 1 (Juz 1–6)</option>
               <option value="Tingkatan 2 (Juz 7–12)">Tingkatan 2 (Juz 7–12)</option>
               <option value="Tingkatan 3 (Juz 13–18)">Tingkatan 3 (Juz 13–18)</option>
               <option value="Tingkatan 4 (Juz 19–24)">Tingkatan 4 (Juz 19–24)</option>
               <option value="Tingkatan 5 (Juz 25–30)">Tingkatan 5 (Juz 25–30)</option>
-              <option value="Khatam 30 Juzuk">Khatam 30 Juzuk</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tarikh Mula Program</label>
-            <input type="date" id="prof-start-date" onchange="updateProfileField('startDate', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <label id="lbl-prof-startdate" class="block text-xs font-bold text-slate-700 mb-1">Tarikh Mula Program</label>
+            <input type="date" id="prof-start-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru / Ibu Bapa Pengesah Akhir</label>
-            <input type="text" id="prof-final-verifier" oninput="updateProfileField('finalVerifier', this.value)" placeholder="Nama pengesah akhir program" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+            <label id="lbl-prof-finalverifier" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru Tasmi' / Ibu Bapa Pengesah</label>
+            <input type="text" id="prof-final-verifier" placeholder="Nama guru / ibu bapa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
           </div>
         </div>
-        <div class="flex flex-wrap gap-2.5 pt-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow">
+
+        <div class="flex flex-wrap gap-2.5 pt-2 no-print">
+          <button id="btn-save-profile" type="button" onclick="promptConfirmSave('profile')" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow transition cursor-pointer">
+            Simpan Profil
+          </button>
+          <button id="btn-print" type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow cursor-pointer">
             Cetak / Simpan PDF Rekod
           </button>
-          <button type="button" onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+          <button id="btn-export-json" type="button" onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">
             Muat Turun Sandaran (JSON)
           </button>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- ==================== NAVIGASI BAWAH ==================== -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 no-print">
     <div class="max-w-5xl mx-auto grid grid-cols-3">
-      <button type="button" id="nav-btn-today" onclick="switchMainTab('today')" class="py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700">
-        <span>Hari Ini</span>
+      <button type="button" id="nav-today" onclick="switchView('today')" class="py-3 flex flex-col items-center justify-center text-emerald-800 font-bold text-xs border-t-2 border-emerald-800 cursor-pointer">
+        <span id="nav-lbl-today">Hari Ini</span>
       </button>
-      <button type="button" id="nav-btn-schedule" onclick="switchMainTab('schedule')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
-        <span>Jadual 30 Hari</span>
+      <button type="button" id="nav-schedule" onclick="switchView('schedule')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer">
+        <span id="nav-lbl-schedule">Jadual 30 Hari</span>
       </button>
-      <button type="button" id="nav-btn-profile" onclick="switchMainTab('profile')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent">
-        <span>Profil & Cetak</span>
+      <button type="button" id="nav-profile" onclick="switchView('profile')" class="py-3 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer">
+        <span id="nav-lbl-profile">Profil & Cetak</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== LOGIK APLIKASI & AUTO-SIMPAN ==================== -->
+  <!-- ==================== SKRIP LOGIK APLIKASI ==================== -->
   <script>
-    const DB_KEY = 'myhifz_dawwam_users_v1';
-    const SESSION_KEY = 'myhifz_dawwam_active_user_v1';
+    const DB_KEY = 'myhifz_dawwam_users_v2';
+    const SESSION_KEY = 'myhifz_dawwam_active_user_v2';
+    const LANG_KEY = 'myhifz_dawwam_lang_v2';
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ms';
     let currentUser = null;
     let selectedDay = 1;
+    let pendingSaveContext = 'today';
+
+    const TRANSLATIONS = {
+      ms: {
+        dir: 'ltr',
+        authBrandTitle: 'Hamalah al-Quran',
+        tabRegister: 'Daftar Akaun Baharu',
+        tabLogin: 'Log Masuk Sedia Ada',
+        lblRegUser: 'Nama Pengguna (Login) *',
+        lblRegPass: 'Kata Laluan *',
+        regHint: '* Maklumat lengkap murid (Nama Penuh, Kelas/Halaqah, Sekolah & Tingkatan) boleh dikemas kini di dalam tab Profil & Cetak selepas log masuk.',
+        btnRegSubmit: 'Daftar Akaun & Teruskan →',
+        lblLoginUser: 'Nama Pengguna (Login) *',
+        lblLoginPass: 'Kata Laluan *',
+        btnLoginSubmit: 'Log Masuk Sekarang →',
+        badgeAutosave: '• Auto-Simpan',
+        pleaseLogin: 'Sila log masuk...',
+        btnInstall: 'Pasang App',
+        btnLogout: 'Log Keluar',
+        installTitle: 'Pasang MyHifz Dawwam',
+        installAndroidTitle: '1. Telefon Android (Google Chrome)',
+        installAndroidDesc: 'Tekan ikon 3 titik (⋮) di penjuru kanan atas pelayar Chrome, kemudian pilih "Add to Home screen" atau "Install app".',
+        installIosTitle: '2. iPhone / iPad (Safari)',
+        installIosDesc: 'Tekan ikon Kongsi / Share di bahagian bawah Safari, skrol ke bawah dan pilih "Add to Home Screen".',
+        lblDownloadHtml: 'Muat Turun Fail Aplikasi (index.html)',
+        statOverall: 'Pencapaian Keseluruhan',
+        statOverallSub: (done) => `${done} / 90 tugasan selesai`,
+        statMurajaah: 'Murajaah Hafazan',
+        statMurajaahSub: 'Hari selesai murajaah',
+        statTilawah: 'Tilawah al-Quran',
+        statTilawahSub: 'Sasaran khatam 1 juzuk/hari',
+        statHifz: 'Hafazan Baharu',
+        statHifzSub: "Hari tasmi' disahkan",
+        badgeActiveRecord: 'Rekod Harian Aktif',
+        dayHeading: (d) => `Hari Ke-${d}`,
+        lblSelectDay: 'Pilih Hari:',
+        cardMurajaahTitle: 'Murajaah Hafazan Lama (1 Juzuk / Hari)',
+        cardMurajaahDesc: 'Mengulang hafazan sedia ada secara lancar dan bertajwid.',
+        cardTilawahTitle: 'Tilawah al-Quran (1 Juzuk / Hari)',
+        cardTilawahDesc: 'Bacaan al-Quran bertajwid untuk sasaran khatam 30 juzuk.',
+        cardHifzTitle: "Rekod Surah, Ayat & Pengesahan Tasmi'",
+        cardHifzDesc: "Catatkan surah baharu yang dihafaz dan tandakan selesai tasmi'.",
+        lblTasmiDone: "Selesai Tasmi'",
+        lblHifzSurah: 'Nama Surah',
+        lblHifzAyat: 'Ayat / Muka Surat',
+        lblHifzVerifier: 'Nama Pengesah (Guru / Ibu Bapa)',
+        btnSaveToday: 'Simpan Rekod Harian',
+        schedHeading: 'Jadual Kemajuan 30 Hari',
+        schedSub: 'Klik mana-mana hari untuk mengemas kini rekod secara pantas.',
+        profHeading: 'Maklumat Murid & Laporan Rasmi',
+        profSub: 'Lengkapkan butiran diri murid untuk paparan sijil dan cetakan laporan.',
+        lblProfFullname: 'Nama Penuh Murid',
+        lblProfClass: 'Kelas / Halaqah',
+        lblProfSchool: 'Sekolah / Institusi',
+        lblProfGrade: 'Kategori / Tingkatan',
+        lblProfStartdate: 'Tarikh Mula Program',
+        lblProfFinalVerifier: "Nama Guru Tasmi' / Ibu Bapa Pengesah",
+        btnSaveProfile: 'Simpan Profil',
+        btnPrint: 'Cetak / Simpan PDF Rekod',
+        btnExport: 'Muat Turun Sandaran (JSON)',
+        confirmSaveTitle: 'Sahkan Simpan Rekod?',
+        confirmSaveTodayDesc: (d) => `Adakah anda pasti mahu mengesahkan dan menyimpan rekod bagi Hari Ke-${d}?`,
+        confirmSaveProfileDesc: 'Adakah anda pasti mahu mengesahkan dan menyimpan maklumat profil murid ini?',
+        confirmCancel: 'Batal',
+        confirmProceed: 'Ya, Simpan Sekarang',
+        toastSavedToday: (d) => `✓ Rekod Hari Ke-${d} telah disahkan & disimpan!`,
+        toastSavedProfile: '✓ Maklumat profil murid telah disahkan & disimpan!',
+        navToday: 'Hari Ini',
+        navSchedule: 'Jadual 30 Hari',
+        navProfile: 'Profil & Cetak',
+        errUserTaken: 'Nama pengguna sudah didaftarkan. Sila pilih nama lain atau log masuk.',
+        errInvalidLogin: 'Nama pengguna atau kata laluan tidak tepat.'
+      },
+      en: {
+        dir: 'ltr',
+        authBrandTitle: 'Hamalah al-Quran',
+        tabRegister: 'Create New Account',
+        tabLogin: 'Existing Account Login',
+        lblRegUser: 'Username (Login) *',
+        lblRegPass: 'Password *',
+        regHint: '* Full student details (Full Name, Class/Halaqah, School & Form) can be updated inside the Profile & Print tab after login.',
+        btnRegSubmit: 'Register & Continue →',
+        lblLoginUser: 'Username (Login) *',
+        lblLoginPass: 'Password *',
+        btnLoginSubmit: 'Login Now →',
+        badgeAutosave: '• Auto-Saved',
+        pleaseLogin: 'Please sign in...',
+        btnInstall: 'Install App',
+        btnLogout: 'Sign Out',
+        installTitle: 'Install MyHifz Dawwam',
+        installAndroidTitle: '1. Android Phone (Google Chrome)',
+        installAndroidDesc: 'Tap the 3-dots (⋮) icon at the top right of Chrome, then select "Add to Home screen" or "Install app".',
+        installIosTitle: '2. iPhone / iPad (Safari)',
+        installIosDesc: 'Tap the Share button at the bottom of Safari, scroll down and tap "Add to Home Screen".',
+        lblDownloadHtml: 'Download App File (index.html)',
+        statOverall: 'Overall Progress',
+        statOverallSub: (done) => `${done} / 90 tasks completed`,
+        statMurajaah: 'Revision (Murajaah)',
+        statMurajaahSub: 'Days completed revision',
+        statTilawah: 'Quran Recitation',
+        statTilawahSub: 'Target 1 Juzuk per day',
+        statHifz: 'New Memorization',
+        statHifzSub: "Days tasmi' verified",
+        badgeActiveRecord: 'Active Daily Record',
+        dayHeading: (d) => `Day ${d}`,
+        lblSelectDay: 'Select Day:',
+        cardMurajaahTitle: 'Previous Memorization Revision (1 Juzuk / Day)',
+        cardMurajaahDesc: 'Revise existing memorized portions fluently with proper Tajweed.',
+        cardTilawahTitle: 'Quran Tilawah (1 Juzuk / Day)',
+        cardTilawahDesc: 'Daily recitation targeting complete 30 Juzuk Khatam.',
+        cardHifzTitle: "New Surah, Verses & Tasmi' Verification",
+        cardHifzDesc: "Record newly memorized verses and mark tasmi' completion.",
+        lblTasmiDone: "Tasmi' Done",
+        lblHifzSurah: 'Surah Name',
+        lblHifzAyat: 'Verses / Page',
+        lblHifzVerifier: 'Verifier Name (Teacher / Parent)',
+        btnSaveToday: 'Save Daily Record',
+        schedHeading: '30-Day Progress Schedule',
+        schedSub: 'Tap any day card to quickly review or update its record.',
+        profHeading: 'Student Profile & Official Report',
+        profSub: 'Complete student details for official certificate and printable report.',
+        lblProfFullname: 'Student Full Name',
+        lblProfClass: 'Class / Halaqah',
+        lblProfSchool: 'School / Institution',
+        lblProfGrade: 'Category / Form',
+        lblProfStartdate: 'Program Start Date',
+        lblProfFinalVerifier: "Tasmi' Teacher / Parent Verifier Name",
+        btnSaveProfile: 'Save Profile',
+        btnPrint: 'Print / Save PDF Report',
+        btnExport: 'Download Backup (JSON)',
+        confirmSaveTitle: 'Confirm Save Record?',
+        confirmSaveTodayDesc: (d) => `Are you sure you want to confirm and save the record for Day ${d}?`,
+        confirmSaveProfileDesc: 'Are you sure you want to confirm and save this student profile information?',
+        confirmCancel: 'Cancel',
+        confirmProceed: 'Yes, Save Now',
+        toastSavedToday: (d) => `✓ Day ${d} record has been confirmed & saved!`,
+        toastSavedProfile: '✓ Student profile has been confirmed & saved!',
+        navToday: 'Today',
+        navSchedule: '30-Day Schedule',
+        navProfile: 'Profile & Print',
+        errUserTaken: 'Username is already taken. Please choose another or sign in.',
+        errInvalidLogin: 'Invalid username or password.'
+      },
+      ar: {
+        dir: 'rtl',
+        authBrandTitle: 'حملة القرآن',
+        tabRegister: 'إنشاء حساب جديد',
+        tabLogin: 'تسجيل الدخول',
+        lblRegUser: 'اسم المستخدم *',
+        lblRegPass: 'كلمة المرور *',
+        regHint: '* يمكن تحديث بيانات الطالب الكاملة (الاسم الكامل، الحلقة، المدرسة والمستوى) في صفحة الملف الشخصي بعد الدخول.',
+        btnRegSubmit: 'تسجيل والمتابعة ←',
+        lblLoginUser: 'اسم المستخدم *',
+        lblLoginPass: 'كلمة المرور *',
+        btnLoginSubmit: 'دخول الآن ←',
+        badgeAutosave: '• حفظ تلقائي',
+        pleaseLogin: 'يرجى تسجيل الدخول...',
+        btnInstall: 'تثبيت التطبيق',
+        btnLogout: 'تسجيل الخروج',
+        installTitle: 'تثبيت تطبيق MyHifz Dawwam',
+        installAndroidTitle: '١. هواتف أندرويد (Google Chrome)',
+        installAndroidDesc: 'اضغط على أيقونة النقاط الثلاث (⋮) أعلى المتصفح، ثم اختر "الإضافة إلى الشاشة الرئيسية".',
+        installIosTitle: '٢. أجهزة آيفون وآيباد (Safari)',
+        installIosDesc: 'اضغط على زر المشاركة في أسفل المتصفح، ثم اختر "إضافة إلى الصفحة الرئيسية".',
+        lblDownloadHtml: 'تنزيل ملف التطبيق (index.html)',
+        statOverall: 'الإنجاز العام',
+        statOverallSub: (done) => `تم إنجاز ${done} من ٩٠ مهمة`,
+        statMurajaah: 'مراجعة المحفوظ',
+        statMurajaahSub: 'أيام إتمام المراجعة',
+        statTilawah: 'تلاوة القرآن',
+        statTilawahSub: 'الهدف ختم جزء يومياً',
+        statHifz: 'الحفظ الجديد',
+        statHifzSub: 'أيام اعتماد التسميع',
+        badgeActiveRecord: 'السجل اليومي النشط',
+        dayHeading: (d) => `اليوم ${d}`,
+        lblSelectDay: 'اختر اليوم:',
+        cardMurajaahTitle: 'مراجعة المحفوظ السابق (جزء واحد يومياً)',
+        cardMurajaahDesc: 'مراجعة السور المحفوظة سابقاً بإتقان وتجويد.',
+        cardTilawahTitle: 'تلاوة القرآن الكريم (جزء واحد يومياً)',
+        cardTilawahDesc: 'تلاوة يومية مجودة لختم القرآن كاملاً في ٣٠ يوماً.',
+        cardHifzTitle: 'سجل الحفظ الجديد والتسميع',
+        cardHifzDesc: 'سجّل اسم السورة والآيات الجديدة وحدد إتمام التسميع.',
+        lblTasmiDone: 'تم التسميع',
+        lblHifzSurah: 'اسم السورة',
+        lblHifzAyat: 'الآيات / الصفحة',
+        lblHifzVerifier: 'اسم المسمّع (المعلم / ولي الأمر)',
+        btnSaveToday: 'حفظ السجل اليومي',
+        schedHeading: 'جدول الإنجاز لـ ٣٠ يوماً',
+        schedSub: 'اضغط على أي يوم لتحديث سجله بسرعة.',
+        profHeading: 'بيانات الطالب والتقرير الرسمي',
+        profSub: 'أكمل بيانات الطالب لعرضها في التقرير المطبوع.',
+        lblProfFullname: 'الاسم الكامل للطالب',
+        lblProfClass: 'الفصل / الحلقة',
+        lblProfSchool: 'المدرسة / المعهد',
+        lblProfGrade: 'المستوى / الصف',
+        lblProfStartdate: 'تاريخ بدء البرنامج',
+        lblProfFinalVerifier: 'اسم المعلم المسمّع / ولي الأمر',
+        btnSaveProfile: 'حفظ الملف الشخصي',
+        btnPrint: 'طباعة / حفظ التقرير PDF',
+        btnExport: 'تنزيل نسخة احتياطية (JSON)',
+        confirmSaveTitle: 'تأكيد حفظ السجل؟',
+        confirmSaveTodayDesc: (d) => `هل أنت متأكد أنك تريد تأكيد وحفظ سجل اليوم ${d}؟`,
+        confirmSaveProfileDesc: 'هل أنت متأكد أنك تريد تأكيد وحفظ بيانات ملف الطالب؟',
+        confirmCancel: 'إلغاء',
+        confirmProceed: 'نعم، احفظ الآن',
+        toastSavedToday: (d) => `✓ تم تأكيد وحفظ سجل اليوم ${d} بنجاح!`,
+        toastSavedProfile: '✓ تم تأكيد وحفظ بيانات ملف الطالب بنجاح!',
+        navToday: 'اليوم',
+        navSchedule: 'جدول ٣٠ يوماً',
+        navProfile: 'الملف والطباعة',
+        errUserTaken: 'اسم المستخدم مسجل مسبقاً. يرجى اختيار اسم آخر أو تسجيل الدخول.',
+        errInvalidLogin: 'اسم المستخدم أو كلمة المرور غير صحيحة.'
+      }
+    };
+
+    function t() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.ms;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      applyTranslations();
+      if (currentUser) renderAll();
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = tr.dir;
+
+      ['ms', 'en', 'ar'].forEach((code) => {
+        const authBtn = document.getElementById(`auth-lang-${code}`);
+        const topBtn = document.getElementById(`top-lang-${code}`);
+        if (authBtn) {
+          authBtn.className = code === currentLang
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        }
+        if (topBtn) {
+          topBtn.className = code === currentLang
+            ? 'px-2 py-1 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer'
+            : 'px-2 py-1 rounded-lg text-emerald-200 hover:text-white transition cursor-pointer';
+        }
+      });
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('auth-brand-title', tr.authBrandTitle);
+      setTxt('tab-register', tr.tabRegister);
+      setTxt('tab-login', tr.tabLogin);
+      setTxt('lbl-reg-username', tr.lblRegUser);
+      setTxt('lbl-reg-password', tr.lblRegPass);
+      setTxt('reg-hint-profile', tr.regHint);
+      setTxt('btn-submit-register', tr.btnRegSubmit);
+      setTxt('lbl-login-username', tr.lblLoginUser);
+      setTxt('lbl-login-password', tr.lblLoginPass);
+      setTxt('btn-submit-login', tr.btnLoginSubmit);
+
+      setTxt('badge-autosave', tr.badgeAutosave);
+      if (!currentUser) setTxt('header-student-summary', tr.pleaseLogin);
+      setTxt('btn-top-install', tr.btnInstall);
+      setTxt('btn-top-logout', tr.btnLogout);
+
+      setTxt('install-modal-title', tr.installTitle);
+      setTxt('install-android-title', tr.installAndroidTitle);
+      setTxt('install-android-desc', tr.installAndroidDesc);
+      setTxt('install-ios-title', tr.installIosTitle);
+      setTxt('install-ios-desc', tr.installIosDesc);
+      setTxt('lbl-download-html', tr.lblDownloadHtml);
+
+      setTxt('stat-lbl-overall', tr.statOverall);
+      setTxt('stat-lbl-murajaah', tr.statMurajaah);
+      setTxt('stat-murajaah-sub', tr.statMurajaahSub);
+      setTxt('stat-lbl-tilawah', tr.statTilawah);
+      setTxt('stat-tilawah-sub', tr.statTilawahSub);
+      setTxt('stat-lbl-hifz', tr.statHifz);
+      setTxt('stat-hifz-sub', tr.statHifzSub);
+
+      setTxt('badge-active-record', tr.badgeActiveRecord);
+      setTxt('today-heading', tr.dayHeading(selectedDay));
+      setTxt('lbl-select-day', tr.lblSelectDay);
+      setTxt('card-murajaah-title', tr.cardMurajaahTitle);
+      setTxt('card-murajaah-desc', tr.cardMurajaahDesc);
+      setTxt('card-tilawah-title', tr.cardTilawahTitle);
+      setTxt('card-tilawah-desc', tr.cardTilawahDesc);
+      setTxt('card-hifz-title', tr.cardHifzTitle);
+      setTxt('card-hifz-desc', tr.cardHifzDesc);
+      setTxt('lbl-tasmi-done', tr.lblTasmiDone);
+      setTxt('lbl-hifz-surah', tr.lblHifzSurah);
+      setTxt('lbl-hifz-ayat', tr.lblHifzAyat);
+      setTxt('lbl-hifz-verifier', tr.lblHifzVerifier);
+      setTxt('btn-save-today', tr.btnSaveToday);
+
+      setTxt('sched-heading', tr.schedHeading);
+      setTxt('sched-sub', tr.schedSub);
+
+      setTxt('prof-heading', tr.profHeading);
+      setTxt('prof-sub', tr.profSub);
+      setTxt('lbl-prof-fullname', tr.lblProfFullname);
+      setTxt('lbl-prof-class', tr.lblProfClass);
+      setTxt('lbl-prof-school', tr.lblProfSchool);
+      setTxt('lbl-prof-grade', tr.lblProfGrade);
+      setTxt('lbl-prof-startdate', tr.lblProfStartdate);
+      setTxt('lbl-prof-finalverifier', tr.lblProfFinalVerifier);
+      setTxt('btn-save-profile', tr.btnSaveProfile);
+      setTxt('btn-print', tr.btnPrint);
+      setTxt('btn-export-json', tr.btnExport);
+
+      setTxt('confirm-save-title', tr.confirmSaveTitle);
+      setTxt('btn-confirm-cancel', tr.confirmCancel);
+      setTxt('btn-confirm-proceed', tr.confirmProceed);
+
+      setTxt('nav-lbl-today', tr.navToday);
+      setTxt('nav-lbl-schedule', tr.navSchedule);
+      setTxt('nav-lbl-profile', tr.navProfile);
+    }
 
     function loadDB() {
       try {
-        return JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+        return JSON.parse(localStorage.getItem(DB_KEY)) || {};
       } catch (e) {
         return {};
       }
@@ -357,16 +726,144 @@
     function createEmptyDays() {
       const days = {};
       for (let i = 1; i <= 30; i++) {
-        days[i] = {
-          murajaah: [false, false, false, false],
-          tilawah: false,
-          hifzDone: false,
-          hifzSurah: '',
-          hifzAyat: '',
-          verifier: ''
-        };
+        days[i] = { murajaah: false, tilawah: false, hifzDone: false, surah: '', ayat: '', verifier: '' };
       }
       return days;
+    }
+
+    function switchAuthTab(tab) {
+      const regForm = document.getElementById('form-register');
+      const logForm = document.getElementById('form-login');
+      const tabReg = document.getElementById('tab-register');
+      const tabLog = document.getElementById('tab-login');
+      document.getElementById('auth-feedback').classList.add('hidden');
+
+      if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        logForm.classList.add('hidden');
+        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition cursor-pointer';
+        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition cursor-pointer';
+        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-feedback');
+      box.textContent = msg;
+      box.className = 'mb-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+      box.classList.remove('hidden');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const db = loadDB();
+
+      if (db[username]) {
+        showAuthError(t().errUserTaken);
+        return;
+      }
+
+      db[username] = {
+        username,
+        password,
+        profile: {
+          fullName: username,
+          className: 'Halaqah / Kelas',
+          school: 'Institusi Tahfiz',
+          grade: 'Tingkatan 1 (Juz 1–6)',
+          startDate: new Date().toISOString().slice(0, 10),
+          finalVerifier: ''
+        },
+        days: createEmptyDays()
+      };
+
+      saveDB(db);
+      localStorage.setItem(SESSION_KEY, username);
+      currentUser = db[username];
+      document.getElementById('auth-modal').classList.add('hidden');
+      renderAll();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const db = loadDB();
+
+      if (!db[username] || db[username].password !== password) {
+        showAuthError(t().errInvalidLogin);
+        return;
+      }
+
+      localStorage.setItem(SESSION_KEY, username);
+      currentUser = db[username];
+      document.getElementById('auth-modal').classList.add('hidden');
+      renderAll();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('auth-modal').classList.remove('hidden');
+      applyTranslations();
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const db = loadDB();
+      db[currentUser.username] = currentUser;
+      saveDB(db);
+    }
+
+    function switchView(viewName) {
+      ['today', 'schedule', 'profile'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          btn.className = 'py-3 flex flex-col items-center justify-center text-emerald-800 font-bold text-xs border-t-2 border-emerald-800 cursor-pointer';
+        } else {
+          btn.className = 'py-3 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer';
+        }
+      });
+    }
+
+    function changeSelectedDay(dayVal) {
+      selectedDay = Number(dayVal) || 1;
+      renderTodayView();
+    }
+
+    function toggleTodayTask(field) {
+      if (!currentUser) return;
+      const d = currentUser.days[selectedDay];
+      if (field === 'murajaah') d.murajaah = document.getElementById('today-murajaah').checked;
+      if (field === 'tilawah') d.tilawah = document.getElementById('today-tilawah').checked;
+      if (field === 'hifzDone') d.hifzDone = document.getElementById('today-hifz-done').checked;
+      persistCurrentUser();
+      renderStats();
+      renderScheduleGrid();
+    }
+
+    function updateTodayHifz() {
+      if (!currentUser) return;
+      const d = currentUser.days[selectedDay];
+      d.surah = document.getElementById('today-surah').value;
+      d.ayat = document.getElementById('today-ayat').value;
+      d.verifier = document.getElementById('today-verifier').value;
+      persistCurrentUser();
+      renderScheduleGrid();
+    }
+
+    function updateProfileField(key, val) {
+      if (!currentUser) return;
+      currentUser.profile[key] = val;
+      persistCurrentUser();
+      renderHeader();
     }
 
     function showToast(msg) {
@@ -374,230 +871,139 @@
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
     }
 
-    function switchAuthMode(mode) {
-      const regForm = document.getElementById('register-form');
-      const logForm = document.getElementById('login-form');
-      const tabReg = document.getElementById('auth-tab-register');
-      const tabLog = document.getElementById('auth-tab-login');
-      if (mode === 'login') {
-        regForm.classList.add('hidden');
-        logForm.classList.remove('hidden');
-        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition';
-        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
-      } else {
-        logForm.classList.add('hidden');
-        regForm.classList.remove('hidden');
-        tabReg.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition';
-        tabLog.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+    function promptConfirmSave(context) {
+      if (!currentUser) return;
+      pendingSaveContext = context;
+      const tr = t();
+      document.getElementById('confirm-save-title').textContent = tr.confirmSaveTitle;
+      document.getElementById('confirm-save-desc').textContent =
+        context === 'profile' ? tr.confirmSaveProfileDesc : tr.confirmSaveTodayDesc(selectedDay);
+      document.getElementById('btn-confirm-cancel').textContent = tr.confirmCancel;
+      document.getElementById('btn-confirm-proceed').textContent = tr.confirmProceed;
+
+      const modal = document.getElementById('confirm-save-modal');
+      modal.style.display = '';
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmSaveModal() {
+      const modal = document.getElementById('confirm-save-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function executeConfirmedSave() {
+      if (!currentUser) return;
+      if (pendingSaveContext === 'today') {
+        updateTodayHifz();
+        showToast(t().toastSavedToday(selectedDay));
+      } else if (pendingSaveContext === 'profile') {
+        updateProfileField('fullName', document.getElementById('prof-fullname').value);
+        updateProfileField('className', document.getElementById('prof-class').value || 'Halaqah / Kelas');
+        updateProfileField('school', document.getElementById('prof-school').value || 'Institusi Tahfiz');
+        updateProfileField('grade', document.getElementById('prof-grade').value);
+        updateProfileField('startDate', document.getElementById('prof-start-date').value);
+        updateProfileField('finalVerifier', document.getElementById('prof-final-verifier').value);
+        showToast(t().toastSavedProfile);
       }
+      closeConfirmSaveModal();
     }
 
-    function handleRegisterSubmit(e) {
-      e.preventDefault();
-      const rawUsername = document.getElementById('reg-username').value.trim();
-      const username = rawUsername.toLowerCase();
-      const password = document.getElementById('reg-password').value;
-
-      const errBox = document.getElementById('reg-error-box');
-      if (username.length < 3 || /\s/.test(username)) {
-        errBox.textContent = 'Nama pengguna mestilah sekurang-kurangnya 3 aksara tanpa jarak.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const db = loadDB();
-      if (db[username]) {
-        errBox.textContent = 'Nama pengguna ini telah didaftarkan. Sila pilih nama pengguna lain atau log masuk.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      errBox.classList.add('hidden');
-
-      const displayName = rawUsername.charAt(0).toUpperCase() + rawUsername.slice(1);
-      const startDate = new Date().toISOString().slice(0, 10);
-
-      db[username] = {
-        username,
-        password,
-        fullName: displayName,
-        className: 'Halaqah / Kelas',
-        school: 'Institusi Tahfiz',
-        grade: 'Tingkatan 1 (Juz 1–6)',
-        startDate,
-        finalVerifier: '',
-        days: createEmptyDays()
-      };
-      saveDB(db);
-      localStorage.setItem(SESSION_KEY, username);
-      currentUser = db[username];
-      document.getElementById('onboarding-modal').classList.add('hidden');
-      renderAll();
-      showToast('Akaun berjaya didaftarkan! Lengkapkan butiran di tab Profil.');
-    }
-
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const username = document.getElementById('login-username').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
-      const errBox = document.getElementById('login-error-box');
-      const db = loadDB();
-      if (!db[username] || db[username].password !== password) {
-        errBox.textContent = 'Nama pengguna atau kata laluan tidak sepadan.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      errBox.classList.add('hidden');
-      localStorage.setItem(SESSION_KEY, username);
-      currentUser = db[username];
-      document.getElementById('onboarding-modal').classList.add('hidden');
-      renderAll();
-      showToast('Selamat kembali, ' + currentUser.fullName + '!');
-    }
-
-    function logoutAccount() {
-      localStorage.removeItem(SESSION_KEY);
-      currentUser = null;
-      document.getElementById('onboarding-modal').classList.remove('hidden');
-    }
-
-    function autoSaveCurrentUser() {
+    function renderHeader() {
       if (!currentUser) return;
-      const db = loadDB();
-      db[currentUser.username] = currentUser;
-      saveDB(db);
-      renderStats();
-      renderSchedule();
-    }
-
-    function selectDay(dayNum) {
-      selectedDay = dayNum;
-      document.getElementById('day-selector').value = String(dayNum);
-      renderToday();
-    }
-
-    function toggleMurajaah(idx, checked) {
-      if (!currentUser) return;
-      currentUser.days[selectedDay].murajaah[idx] = checked;
-      autoSaveCurrentUser();
-    }
-
-    function toggleTodayTilawah(checked) {
-      if (!currentUser) return;
-      currentUser.days[selectedDay].tilawah = checked;
-      autoSaveCurrentUser();
-    }
-
-    function updateTodayHifz() {
-      if (!currentUser) return;
-      const d = currentUser.days[selectedDay];
-      d.hifzDone = document.getElementById('today-hifz-done').checked;
-      d.hifzSurah = document.getElementById('today-hifz-surah').value;
-      d.hifzAyat = document.getElementById('today-hifz-ayat').value;
-      d.verifier = document.getElementById('today-verifier').value;
-      autoSaveCurrentUser();
-    }
-
-    function updateProfileField(field, val) {
-      if (!currentUser) return;
-      currentUser[field] = val;
-      autoSaveCurrentUser();
-      document.getElementById('header-student-info').textContent = `${currentUser.fullName || currentUser.username} • ${currentUser.className || 'Halaqah'}`;
+      const p = currentUser.profile;
+      document.getElementById('header-student-summary').textContent =
+        `${p.fullName || currentUser.username} • ${p.className || ''}`;
     }
 
     function renderStats() {
       if (!currentUser) return;
-      let mCount = 0, tCount = 0, hCount = 0, fullDays = 0;
+      let m = 0, ti = 0, h = 0;
       for (let i = 1; i <= 30; i++) {
         const d = currentUser.days[i];
-        const mDone = d.murajaah.filter(Boolean).length;
-        mCount += mDone;
-        if (d.tilawah) tCount++;
-        if (d.hifzDone) hCount++;
-        if (mDone === 4 && d.tilawah) fullDays++;
+        if (d.murajaah) m++;
+        if (d.tilawah) ti++;
+        if (d.hifzDone) h++;
       }
-      const totalTasks = 120 + 30 + 30;
-      const doneTasks = mCount + tCount + hCount;
-      const pct = Math.round((doneTasks / totalTasks) * 100);
-
-      document.getElementById('stat-overall-pct').textContent = pct + '%';
-      document.getElementById('stat-days-done').textContent = `${fullDays} / 30 Hari Lengkap`;
-      document.getElementById('stat-murajaah-count').textContent = `${mCount} / 120`;
-      document.getElementById('stat-tilawah-count').textContent = `${tCount} / 30`;
-      document.getElementById('stat-hifz-count').textContent = `${hCount} / 30`;
+      const totalDone = m + ti + h;
+      const pct = Math.round((totalDone / 90) * 100);
+      document.getElementById('stat-overall-pct').textContent = `${pct}%`;
+      document.getElementById('stat-overall-sub').textContent = t().statOverallSub(totalDone);
+      document.getElementById('stat-murajaah-count').textContent = `${m} / 30`;
+      document.getElementById('stat-tilawah-count').textContent = `${ti} / 30`;
+      document.getElementById('stat-hifz-count').textContent = `${h} / 30`;
     }
 
-    function renderToday() {
+    function renderTodayView() {
       if (!currentUser) return;
+      document.getElementById('today-heading').textContent = t().dayHeading(selectedDay);
+      document.getElementById('day-selector').value = String(selectedDay);
       const d = currentUser.days[selectedDay];
-      document.getElementById('today-title').textContent = `Hari Ke-${selectedDay}`;
-
-      const juzNum = Math.ceil(selectedDay / 2);
-      const halfText = selectedDay % 2 === 1 ? 'Separuh Pertama' : 'Separuh Kedua';
-      document.getElementById('today-tilawah-label').textContent = `Tilawah Juzuk ${juzNum} (${halfText})`;
-      document.getElementById('today-tilawah-check').checked = !!d.tilawah;
-
-      const grid = document.getElementById('today-murajaah-grid');
-      const labels = ['Sesi 1 (Subuh / Pagi)', 'Sesi 2 (Zohor / Tengah Hari)', 'Sesi 3 (Asar / Petang)', 'Sesi 4 (Maghrib / Malam)'];
-      grid.innerHTML = labels.map((lbl, idx) => `
-        <label class="flex items-center justify-between p-3.5 rounded-2xl border ${d.murajaah[idx] ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} cursor-pointer transition">
-          <span class="text-xs sm:text-sm font-bold text-slate-800">${lbl}</span>
-          <input type="checkbox" ${d.murajaah[idx] ? 'checked' : ''} onchange="toggleMurajaah(${idx}, this.checked)" class="w-5 h-5 rounded accent-emerald-700 cursor-pointer">
-        </label>
-      `).join('');
-
+      document.getElementById('today-murajaah').checked = !!d.murajaah;
+      document.getElementById('today-tilawah').checked = !!d.tilawah;
       document.getElementById('today-hifz-done').checked = !!d.hifzDone;
-      document.getElementById('today-hifz-surah').value = d.hifzSurah || '';
-      document.getElementById('today-hifz-ayat').value = d.hifzAyat || '';
+      document.getElementById('today-surah').value = d.surah || '';
+      document.getElementById('today-ayat').value = d.ayat || '';
       document.getElementById('today-verifier').value = d.verifier || '';
     }
 
-    function renderSchedule() {
+    function renderScheduleGrid() {
       if (!currentUser) return;
-      const tbody = document.getElementById('schedule-table-body');
-      let rows = '';
+      const grid = document.getElementById('schedule-grid');
+      grid.innerHTML = '';
       for (let i = 1; i <= 30; i++) {
         const d = currentUser.days[i];
-        const mDone = d.murajaah.filter(Boolean).length;
-        rows += `
-          <tr onclick="selectDay(${i}); switchMainTab('today');" class="hover:bg-emerald-50/60 cursor-pointer">
-            <td class="py-2.5 px-2 font-extrabold text-slate-900">Hari ${i}</td>
-            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${mDone === 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${mDone}/4 Sesi</span></td>
-            <td class="py-2.5 px-2">${d.tilawah ? '<span class="text-emerald-700 font-bold">&#10003; Selesai</span>' : '<span class="text-slate-400">Belum</span>'}</td>
-            <td class="py-2.5 px-2 text-xs text-slate-700">${d.hifzSurah ? `${d.hifzSurah} (${d.hifzAyat || '-'})` : '-'}</td>
-            <td class="py-2.5 px-2 text-xs text-slate-600">${d.verifier || '-'}</td>
-          </tr>
+        const count = (d.murajaah ? 1 : 0) + (d.tilawah ? 1 : 0) + (d.hifzDone ? 1 : 0);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          selectedDay = i;
+          renderTodayView();
+          switchView('today');
+        };
+        card.className = `p-3 rounded-2xl border text-left transition cursor-pointer ${
+          count === 3
+            ? 'bg-emerald-50 border-emerald-300'
+            : count > 0
+            ? 'bg-amber-50/60 border-amber-200'
+            : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-extrabold text-xs text-slate-800">${t().dayHeading(i)}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+              count === 3 ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'
+            }">${count}/3</span>
+          </div>
+          <p class="text-[10px] text-slate-500 truncate">${d.surah ? d.surah : '-'}</p>
         `;
+        grid.appendChild(card);
       }
-      tbody.innerHTML = rows;
+    }
+
+    function renderProfileView() {
+      if (!currentUser) return;
+      const p = currentUser.profile;
+      document.getElementById('prof-fullname').value = p.fullName || '';
+      document.getElementById('prof-class').value = p.className || '';
+      document.getElementById('prof-school').value = p.school || '';
+      document.getElementById('prof-grade').value = p.grade || 'Tingkatan 1 (Juz 1–6)';
+      document.getElementById('prof-start-date').value = p.startDate || '';
+      document.getElementById('prof-final-verifier').value = p.finalVerifier || '';
     }
 
     function renderAll() {
-      if (!currentUser) return;
-      document.getElementById('header-student-info').textContent = `${currentUser.fullName} • ${currentUser.className}`;
-      document.getElementById('prof-fullname').value = currentUser.fullName || '';
-      document.getElementById('prof-class').value = currentUser.className === 'Halaqah / Kelas' ? '' : (currentUser.className || '');
-      document.getElementById('prof-school').value = currentUser.school === 'Institusi Tahfiz' ? '' : (currentUser.school || '');
-      document.getElementById('prof-grade').value = currentUser.grade || 'Tingkatan 1 (Juz 1–6)';
-      document.getElementById('prof-start-date').value = currentUser.startDate || '';
-      document.getElementById('prof-final-verifier').value = currentUser.finalVerifier || '';
+      applyTranslations();
+      renderHeader();
       renderStats();
-      renderToday();
-      renderSchedule();
-    }
-
-    function switchMainTab(tab) {
-      ['today', 'schedule', 'profile'].forEach(t => {
-        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('nav-btn-' + t);
-        if (t === tab) {
-          btn.className = 'py-3 flex flex-col items-center justify-center text-emerald-800 font-extrabold text-xs border-t-2 border-emerald-700';
-        } else {
-          btn.className = 'py-3 flex flex-col items-center justify-center text-slate-500 font-bold text-xs border-t-2 border-transparent';
-        }
-      });
+      renderTodayView();
+      renderScheduleGrid();
+      renderProfileView();
     }
 
     function openInstallAppModal() {
@@ -612,6 +1018,33 @@
       m.style.display = 'none';
     }
 
+    function downloadCleanHtml() {
+      closeInstallAppModal();
+      const clone = document.documentElement.cloneNode(true);
+      const authModal = clone.querySelector('#auth-modal');
+      if (authModal) authModal.classList.remove('hidden');
+      const instModal = clone.querySelector('#install-app-modal');
+      if (instModal) {
+        instModal.classList.add('hidden');
+        instModal.style.display = 'none';
+      }
+      const saveModal = clone.querySelector('#confirm-save-modal');
+      if (saveModal) {
+        saveModal.classList.add('hidden');
+        saveModal.style.display = 'none';
+      }
+      const htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function exportBackupJson() {
       if (!currentUser) return;
       const blob = new Blob([JSON.stringify(currentUser, null, 2)], { type: 'application/json' });
@@ -619,25 +1052,22 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `myhifz_${currentUser.username}_backup.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    }
-
-    function setLanguage(lang) {
-      ['ms', 'en', 'ar'].forEach(l => {
-        const b = document.getElementById('lang-btn-' + l);
-        b.className = l === lang ? 'px-2 py-1 rounded-lg bg-emerald-800 text-white' : 'px-2 py-1 rounded-lg text-slate-600';
-      });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       closeInstallAppModal();
+      closeConfirmSaveModal();
+      applyTranslations();
 
       const sel = document.getElementById('day-selector');
       for (let i = 1; i <= 30; i++) {
         const opt = document.createElement('option');
         opt.value = String(i);
-        opt.textContent = `Hari Ke-${i}`;
+        opt.textContent = `${i}`;
         sel.appendChild(opt);
       }
 
@@ -645,10 +1075,10 @@
       const db = loadDB();
       if (savedUsername && db[savedUsername]) {
         currentUser = db[savedUsername];
-        document.getElementById('onboarding-modal').classList.add('hidden');
+        document.getElementById('auth-modal').classList.add('hidden');
         renderAll();
       } else {
-        document.getElementById('onboarding-modal').classList.remove('hidden');
+        document.getElementById('auth-modal').classList.remove('hidden');
       }
     });
   </script>
