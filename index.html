@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyHifz Dawwam — Hamalah al-Quran 2026</title>
+  <!-- SVG Data-URI Favicon with direct high-contrast Emerald & Gold hex colors -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%23064E3B' stroke='%23F5C542' stroke-width='5'/%3E%3Ccircle cx='60' cy='60' r='44' fill='%23FFFDF5' stroke='%23D4AF37' stroke-width='3'/%3E%3Cpath d='M36 74 L60 66 L84 74 L78 88 L60 80 L42 88 Z' fill='%23D4AF37' stroke='%23B8860B' stroke-width='1.5'/%3E%3Cpath d='M38 66 Q49 60 60 66 Q71 60 82 66 L80 73 Q70 67 60 73 Q50 67 40 73 Z' fill='%23FFFDF5' stroke='%23D4AF37' stroke-width='2'/%3E%3Ctext x='60' y='52' text-anchor='middle' font-family='serif' font-weight='bold' font-size='28' fill='%23D4AF37' stroke='%23B8860B' stroke-width='0.6'%3E%D8%AD%D9%81%D8%B8%3C/text%3E%3C/svg%3E" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Amiri (for crisp Uthmani Quran script) -->
+  <!-- Google Fonts: Inter, Amiri (Uthmani Quran), and Cinzel (Serif Logo Wordmark) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -17,28 +19,31 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
+    .font-logo-serif {
+      font-family: 'Cinzel', Georgia, serif;
+    }
     .font-quran {
       font-family: 'Amiri', serif;
       line-height: 2.35;
       word-spacing: 2px;
     }
     .emerald-header {
-      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      background: linear-gradient(135deg, #065F46 0%, #064E3B 100%);
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      background: linear-gradient(135deg, #D4AF37 0%, #F5C542 100%);
     }
     .ayah-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #065f46;
+      color: #065F46;
       font-family: 'Amiri', serif;
       font-weight: 700;
       margin: 0 4px;
       font-size: 0.9em;
     }
-    /* Custom subtle scrollbar for Quran box & tables */
+    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
@@ -60,30 +65,99 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
+  <!-- Reusable SVG Logo Symbol Definition (Solid Direct Hex Colors — No hidden gradient defs) -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="absolute overflow-hidden" aria-hidden="true">
+    <symbol id="myhifz-emblem" viewBox="0 0 200 200">
+      <g transform="translate(100,100)">
+        <!-- Outer 12-Point Golden Star Rosette Border -->
+        <polygon points="0,-96 19,-72 48,-83 52,-52 83,-48 72,-19 96,0 72,19 83,48 52,52 48,83 19,72 0,96 -19,72 -48,83 -52,52 -83,48 -72,19 -96,0 -72,-19 -83,-48 -52,-52 -48,-83 -19,-72" fill="#D4AF37" stroke="#F5C542" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Deep Emerald Inner Rosette -->
+        <polygon points="0,-88 17,-66 44,-76 47,-47 76,-44 66,-17 88,0 66,17 76,44 47,47 44,76 17,66 0,88 -17,66 -44,76 -47,47 -76,44 -66,17 -88,0 -66,-17 -76,-44 -47,-47 -44,-76 -17,-66" fill="#064E3B" stroke="#F5C542" stroke-width="1.2"/>
+        <!-- Interlocking Golden Geometric Rings -->
+        <circle cx="0" cy="0" r="69" fill="none" stroke="#F5C542" stroke-width="3" stroke-dasharray="10 4"/>
+        <circle cx="0" cy="0" r="61" fill="none" stroke="#D4AF37" stroke-width="2"/>
+        <!-- 12 Golden Accent Dots Around the Ring -->
+        <g fill="#F5C542" stroke="#B8860B" stroke-width="0.6">
+          <circle cx="0" cy="-77" r="3"/><circle cx="38.5" cy="-66.7" r="3"/>
+          <circle cx="66.7" cy="-38.5" r="3"/><circle cx="77" cy="0" r="3"/>
+          <circle cx="66.7" cy="38.5" r="3"/><circle cx="38.5" cy="66.7" r="3"/>
+          <circle cx="0" cy="77" r="3"/><circle cx="-38.5" cy="66.7" r="3"/>
+          <circle cx="-66.7" cy="38.5" r="3"/><circle cx="-77" cy="0" r="3"/>
+          <circle cx="-66.7" cy="-38.5" r="3"/><circle cx="-38.5" cy="-66.7" r="3"/>
+        </g>
+        <!-- Inner Warm Ivory Medallion with Thick Golden Frame -->
+        <circle cx="0" cy="0" r="56" fill="#FFFDF5" stroke="#D4AF37" stroke-width="4.5"/>
+        <circle cx="0" cy="0" r="52" fill="none" stroke="#F5C542" stroke-width="1.5"/>
+        <!-- Clear Golden Radiating Sunbeams -->
+        <g stroke="#FFF0A5" stroke-width="2">
+          <line x1="0" y1="0" x2="0" y2="-49"/>
+          <line x1="0" y1="0" x2="24" y2="-42"/>
+          <line x1="0" y1="0" x2="42" y2="-24"/>
+          <line x1="0" y1="0" x2="49" y2="0"/>
+          <line x1="0" y1="0" x2="42" y2="24"/>
+          <line x1="0" y1="0" x2="24" y2="42"/>
+          <line x1="0" y1="0" x2="-24" y2="-42"/>
+          <line x1="0" y1="0" x2="-42" y2="-24"/>
+          <line x1="0" y1="0" x2="-49" y2="0"/>
+          <line x1="0" y1="0" x2="-42" y2="24"/>
+          <line x1="0" y1="0" x2="-24" y2="42"/>
+        </g>
+        <!-- Prominent Golden Arabic Calligraphy "حفظ" -->
+        <text x="0" y="-6" text-anchor="middle" font-family="'Amiri', serif" font-weight="700" font-size="40" fill="#D4AF37" stroke="#B8860B" stroke-width="1">حفظ</text>
+        <!-- Golden Wooden Rehal (Book Stand) -->
+        <path d="M-26,43 L-4,24 L4,24 L26,43 L18,43 L0,29 L-18,43 Z" fill="#D4AF37" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M-22,41 L0,25 L22,41" fill="none" stroke="#FFF0A5" stroke-width="1"/>
+        <!-- Open Al-Quran Base (Emerald Cover with Gold Trim) -->
+        <path d="M-37,20 Q-18,12 0,21 Q18,12 37,20 L32,32 Q15,24 0,32 Q-15,24 -32,32 Z" fill="#064E3B" stroke="#D4AF37" stroke-width="2"/>
+        <!-- Open Al-Quran Warm Cream Pages with Gold Border -->
+        <path d="M-33,17 Q-17,10 0,18 Q17,10 33,17 L29,27 Q14,20 0,28 Q-14,20 -29,27 Z" fill="#FFFDF5" stroke="#D4AF37" stroke-width="1.3"/>
+        <!-- Center Spine Crease -->
+        <line x1="0" y1="18" x2="0" y2="28" stroke="#B8860B" stroke-width="1.5"/>
+        <!-- Subtle Script Lines on Left & Right Pages -->
+        <g stroke="#065F46" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round">
+          <line x1="-26" y1="19" x2="-6" y2="19.5"/>
+          <line x1="-24" y1="22.5" x2="-6" y2="23"/>
+          <line x1="6" y1="19.5" x2="26" y2="19"/>
+          <line x1="6" y1="23" x2="24" y2="22.5"/>
+        </g>
+      </g>
+    </symbol>
+  </svg>
+
   <!-- ==================== 1. AUTH MODAL (LOGIN / REGISTER RINGKAS) ==================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 bg-emerald-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-6 sm:p-7 my-auto">
-      <!-- Top Bar: Brand + Language Switcher -->
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-quran text-2xl font-bold shadow-md shrink-0">
-            حفظ
-          </div>
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold tracking-wider uppercase">
-              MYHIFZ DAWWAM 2026
-            </span>
-            <h1 id="auth-brand-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">
-              Hamalah al-Quran
-            </h1>
-          </div>
-        </div>
-        <!-- Language Switcher -->
+      <!-- Top Language Switcher -->
+      <div class="flex justify-end mb-1">
         <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold shrink-0">
           <button type="button" id="auth-lang-ms" onclick="setLanguage('ms')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white transition cursor-pointer">BM</button>
           <button type="button" id="auth-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
           <button type="button" id="auth-lang-ar" onclick="setLanguage('ar')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">عربي</button>
         </div>
+      </div>
+
+      <!-- Full Centered Logo Lockup (Emblem + Styled Wordmark Below) -->
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center drop-shadow-md mb-2">
+          <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="MyHifz Dawwam Logo">
+            <use href="#myhifz-emblem"/>
+          </svg>
+        </div>
+        <h1 class="font-logo-serif font-extrabold uppercase tracking-wider text-xl sm:text-2xl leading-tight" style="color:#064E3B; text-shadow: 0 1px 0 rgba(212,175,55,0.45);">
+          MYHIFZ DAWWAM
+        </h1>
+        <div class="flex items-center justify-center gap-2 w-full max-w-[260px] my-1">
+          <span class="h-[1.5px] flex-1" style="background: linear-gradient(90deg, transparent, #D4AF37);"></span>
+          <span class="text-[10px]" style="color:#D4AF37;">&#9670;</span>
+          <span id="auth-brand-title" class="text-[11px] font-extrabold uppercase tracking-[0.16em] whitespace-nowrap" style="color:#B8860B;">
+            HAMALAH AL-QURAN
+          </span>
+          <span class="text-[10px]" style="color:#D4AF37;">&#9670;</span>
+          <span class="h-[1.5px] flex-1" style="background: linear-gradient(90deg, #D4AF37, transparent);"></span>
+        </div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em]" style="color:#065F46;">
+          APLIKASI REKOD HAFAZAN
+        </p>
       </div>
 
       <!-- Auth Tabs -->
@@ -138,13 +212,30 @@
   <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-6 relative">
       <button type="button" onclick="closeInstallModal()" class="absolute top-4 end-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer" aria-label="Tutup">&times;</button>
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center font-quran text-2xl font-bold shrink-0">حفظ</div>
-        <div>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">PWA / HOME SCREEN</span>
-          <h3 id="install-title" class="text-base sm:text-lg font-extrabold text-slate-900">Pasang MyHifz Dawwam</h3>
+
+      <!-- Full Centered Logo Lockup -->
+      <div class="flex flex-col items-center text-center mb-4">
+        <div class="w-20 h-20 flex items-center justify-center drop-shadow-sm mb-2">
+          <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="MyHifz Dawwam Logo">
+            <use href="#myhifz-emblem"/>
+          </svg>
         </div>
+        <div class="font-logo-serif font-extrabold uppercase tracking-wider text-lg leading-tight" style="color:#064E3B; text-shadow: 0 1px 0 rgba(212,175,55,0.4);">
+          MYHIFZ DAWWAM
+        </div>
+        <div class="flex items-center justify-center gap-1.5 w-full max-w-[230px] my-0.5">
+          <span class="h-[1px] flex-1" style="background: linear-gradient(90deg, transparent, #D4AF37);"></span>
+          <span class="text-[9px]" style="color:#D4AF37;">&#9670;</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] whitespace-nowrap" style="color:#B8860B;">HAMALAH AL-QURAN</span>
+          <span class="text-[9px]" style="color:#D4AF37;">&#9670;</span>
+          <span class="h-[1px] flex-1" style="background: linear-gradient(90deg, #D4AF37, transparent);"></span>
+        </div>
+        <p class="text-[9px] font-bold uppercase tracking-[0.16em]" style="color:#065F46;">
+          APLIKASI REKOD HAFAZAN
+        </p>
+        <h3 id="install-title" class="text-sm font-extrabold text-slate-900 mt-3">Pasang MyHifz Dawwam</h3>
       </div>
+
       <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
           <p id="install-android-title" class="font-bold text-slate-900 mb-1">1. Telefon Android (Google Chrome)</p>
@@ -184,30 +275,33 @@
 
   <!-- ==================== 5. MAIN TOP HEADER ==================== -->
   <header class="emerald-header text-white sticky top-0 z-30 shadow-md no-print">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-950/60 border border-amber-400/40 text-amber-300 flex items-center justify-center font-quran text-xl font-bold shadow-sm shrink-0">
-          حفظ
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center drop-shadow-md">
+          <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="MyHifz Dawwam Logo">
+            <use href="#myhifz-emblem"/>
+          </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-extrabold text-sm sm:text-base tracking-tight">MyHifz Dawwam</span>
-            <span id="header-user-pill" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30 text-[10px] font-bold">
+        <div class="leading-tight">
+          <div class="font-logo-serif font-extrabold uppercase tracking-wide text-sm sm:text-base text-white whitespace-nowrap">
+            MYHIFZ DAWWAM
+          </div>
+          <div class="flex items-center gap-1.5 whitespace-nowrap">
+            <span class="text-[10px] font-bold uppercase tracking-widest" style="color:#F5C542;">Hamalah al-Quran</span>
+            <span id="header-user-pill" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30 text-[9px] font-bold">
               @pelajar
             </span>
           </div>
-          <p id="header-student-summary" class="text-[11px] text-emerald-100 truncate max-w-[180px] sm:max-w-xs">
+          <p id="header-student-summary" class="text-[10px] text-emerald-100 leading-tight mt-0.5 whitespace-nowrap">
             Sila log masuk...
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <!-- Compact Pasang App Trigger -->
         <button type="button" id="btn-top-install" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-[11px] shadow-sm transition cursor-pointer">
           Pasang App
         </button>
-        <!-- Language Switcher -->
         <div class="flex items-center bg-emerald-950/60 p-1 rounded-xl border border-emerald-700/80 text-[11px] font-bold">
           <button type="button" id="top-lang-ms" onclick="setLanguage('ms')" class="px-2 py-0.5 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer">BM</button>
           <button type="button" id="top-lang-en" onclick="setLanguage('en')" class="px-2 py-0.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">EN</button>
@@ -249,7 +343,6 @@
 
     <!-- ========== TAB 1: HARI INI (DAILY RECORDING DASHBOARD) ========== -->
     <section id="view-today" class="space-y-4">
-      <!-- Active Day Selector Card -->
       <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span id="badge-active-record" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Rekod Harian Aktif</span>
@@ -393,7 +486,6 @@
         </div>
       </div>
 
-      <!-- Save All Daily Record Button -->
       <div class="flex justify-end pt-1">
         <button type="button" id="btn-save-all" onclick="promptConfirmSave('all')" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl gold-gradient hover:opacity-95 text-emerald-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
           Simpan Semua Rekod Harian
@@ -409,7 +501,6 @@
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase tracking-wider">RASM UTHMANI</span>
             <h2 id="quran-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Bacaan Al-Quran</h2>
           </div>
-          <!-- Font Size Controls -->
           <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button type="button" onclick="adjustQuranFont(-2)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-800 font-bold text-xs shadow-sm cursor-pointer">A-</button>
             <span id="quran-font-label" class="px-2 text-[11px] font-bold text-slate-600">26px</span>
@@ -417,7 +508,6 @@
           </div>
         </div>
 
-        <!-- 4 Mode Pills -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" id="qmode-ayah" onclick="switchQuranMode('ayah')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">Ikut Ayat</button>
           <button type="button" id="qmode-page" onclick="switchQuranMode('page')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Ikut Muka Surat</button>
@@ -425,9 +515,7 @@
           <button type="button" id="qmode-juz" onclick="switchQuranMode('juz')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Ikut Juzuk</button>
         </div>
 
-        <!-- Mode Controls Panel -->
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <!-- Mode 1: By Ayat (Surah & Range) -->
           <div id="qctrl-ayah" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div class="sm:col-span-2">
               <label id="lbl-q-surah" class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Surah (1–114)</label>
@@ -448,7 +536,6 @@
             </button>
           </div>
 
-          <!-- Mode 2: By Page (1-604) -->
           <div id="qctrl-page" class="hidden flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[140px]">
               <label id="lbl-q-page" class="block text-[11px] font-bold text-slate-600 mb-1">Muka Surat (1–604)</label>
@@ -461,7 +548,6 @@
             </div>
           </div>
 
-          <!-- Mode 3: By Maqra' / Rub' (1-240) -->
           <div id="qctrl-maqra" class="hidden flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[140px]">
               <label id="lbl-q-maqra" class="block text-[11px] font-bold text-slate-600 mb-1">Maqra' / Rub' (1–240)</label>
@@ -474,7 +560,6 @@
             </div>
           </div>
 
-          <!-- Mode 4: By Juz (1-30) -->
           <div id="qctrl-juz" class="hidden flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[140px]">
               <label id="lbl-q-juz" class="block text-[11px] font-bold text-slate-600 mb-1">Juzuk (1–30)</label>
@@ -488,7 +573,6 @@
           </div>
         </div>
 
-        <!-- Metadata Header Bar -->
         <div id="quran-meta-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
           <span id="qmeta-surah">-</span>
           <div class="flex flex-wrap gap-2">
@@ -498,21 +582,17 @@
           </div>
         </div>
 
-        <!-- Loading Indicator -->
         <div id="quran-loading" class="hidden py-12 text-center">
           <div class="w-8 h-8 border-4 border-emerald-200 border-t-emerald-800 rounded-full animate-spin mx-auto mb-3"></div>
           <p id="quran-loading-txt" class="text-xs font-bold text-emerald-900">Memuatkan ayat Al-Quran...</p>
         </div>
 
-        <!-- Error Message Box -->
         <div id="quran-error" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold text-center"></div>
 
-        <!-- Arabic Uthmani Reading Container (ALWAYS RTL) -->
         <div id="quran-reader-box" dir="rtl" class="bg-amber-50/30 border border-amber-200/80 rounded-3xl p-5 sm:p-8 min-h-[260px] text-right shadow-inner">
           <div id="quran-text-content" class="font-quran text-slate-900 text-justify" style="font-size: 26px;"></div>
         </div>
 
-        <!-- Bottom Prev/Next Continuous Reading Controls -->
         <div id="quran-bottom-nav" class="flex items-center justify-between gap-3 pt-1">
           <button type="button" id="btn-q-prev" onclick="navigateQuranContinuous(-1)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer">
             &larr; Sebelumnya
@@ -533,7 +613,6 @@
             <h2 id="sched-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Jadual 30 Hari</h2>
             <p id="sched-sub" class="text-xs text-slate-500">Klik mana-mana baris untuk membuka dan mengemas kini rekod hari tersebut.</p>
           </div>
-          <!-- Filter by Date (Day / Date / Month / Year) -->
           <button type="button" id="btn-sched-clear-filter" onclick="clearScheduleFilter()" class="hidden px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">
             Papar Semua 30 Hari
           </button>
@@ -570,12 +649,30 @@
     <!-- ========== TAB 4: PROFIL & CETAK ========== -->
     <section id="view-profile" class="hidden space-y-4">
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 print-card">
-        <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="prof-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Profil Murid & Laporan Rasmi</h2>
+        <!-- Printable Header with Full Centered Logo Lockup -->
+        <div class="border-b border-slate-200 pb-5 flex flex-col items-center text-center gap-1">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center drop-shadow-sm mb-1">
+            <svg viewBox="0 0 200 200" class="w-full h-full" role="img" aria-label="MyHifz Dawwam Logo">
+              <use href="#myhifz-emblem"/>
+            </svg>
+          </div>
+          <div class="font-logo-serif font-extrabold uppercase tracking-wider text-xl sm:text-2xl leading-tight" style="color:#064E3B; text-shadow: 0 1px 0 rgba(212,175,55,0.45);">
+            MYHIFZ DAWWAM
+          </div>
+          <div class="flex items-center justify-center gap-2 w-full max-w-[270px] my-0.5">
+            <span class="h-[1.5px] flex-1" style="background: linear-gradient(90deg, transparent, #D4AF37);"></span>
+            <span class="text-[10px]" style="color:#D4AF37;">&#9670;</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] whitespace-nowrap" style="color:#B8860B;">HAMALAH AL-QURAN</span>
+            <span class="text-[10px]" style="color:#D4AF37;">&#9670;</span>
+            <span class="h-[1.5px] flex-1" style="background: linear-gradient(90deg, #D4AF37, transparent);"></span>
+          </div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em]" style="color:#065F46;">
+            APLIKASI REKOD HAFAZAN
+          </p>
+          <div class="mt-3 pt-2 border-t border-slate-100 w-full">
+            <h2 id="prof-heading" class="text-base sm:text-lg font-extrabold text-slate-900">Profil Murid & Laporan Rasmi</h2>
             <p id="prof-sub" class="text-xs text-slate-500">Lengkapkan butiran diri murid untuk paparan sijil dan cetakan laporan.</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">MYHIFZ DAWWAM 2026</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -609,7 +706,6 @@
           <div id="picker-profile"></div>
         </div>
 
-        <!-- Printable Summary Box -->
         <div id="print-summary-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5"></div>
 
         <div class="flex flex-wrap gap-2.5 pt-2 no-print">
@@ -660,7 +756,6 @@
     let pendingSaveContext = 'all';
     let scheduleFilterIso = null;
 
-    // Quran Reader State
     let quranMode = 'ayah';
     let quranFontSize = 26;
     let surahList = [];
@@ -682,7 +777,7 @@
     const TRANSLATIONS = {
       ms: {
         dir: 'ltr',
-        authBrandTitle: 'Hamalah al-Quran',
+        authBrandTitle: 'HAMALAH AL-QURAN',
         tabRegister: 'Daftar Akaun Baharu',
         tabLogin: 'Log Masuk Akaun Sedia Ada',
         lblRegUser: 'Nama Pengguna (Login) *',
@@ -800,7 +895,7 @@
       },
       en: {
         dir: 'ltr',
-        authBrandTitle: 'Hamalah al-Quran',
+        authBrandTitle: 'HAMALAH AL-QURAN',
         tabRegister: 'Create New Account',
         tabLogin: 'Existing Account Login',
         lblRegUser: 'Username (Login) *',
@@ -1038,7 +1133,6 @@
 
     function t() { return TRANSLATIONS[currentLang] || TRANSLATIONS.ms; }
 
-    /* ==================== DATE HELPERS (Day / Date / Month / Year) ==================== */
     function getTodayDateObj() {
       const now = new Date();
       return makeDateObj(now.getDate(), now.getMonth() + 1, now.getFullYear());
@@ -1121,7 +1215,6 @@
       if (nameInput) nameInput.value = DAYS_OF_WEEK[currentLang][dObj.weekIdx];
     }
 
-    /* ==================== MULTILINGUAL ==================== */
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem(LANG_KEY, lang);
@@ -1266,7 +1359,6 @@
       }
     }
 
-    /* ==================== LOCAL STORAGE DB & AUTH ==================== */
     function loadDB() {
       try { return JSON.parse(localStorage.getItem(DB_KEY)) || {}; }
       catch (e) { return {}; }
@@ -1368,7 +1460,6 @@
       saveDB(db);
     }
 
-    /* ==================== MODALS & TOAST ==================== */
     function openInstallModal() { document.getElementById('install-app-modal').classList.remove('hidden'); }
     function closeInstallModal() { document.getElementById('install-app-modal').classList.add('hidden'); }
 
@@ -1461,7 +1552,6 @@
       showToast(t().toastSaved);
     }
 
-    /* ==================== NAVIGATION ==================== */
     function switchView(viewName) {
       ['today', 'quran', 'schedule', 'profile'].forEach((v) => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
@@ -1483,7 +1573,6 @@
       renderStats();
     }
 
-    /* ==================== RENDER DASHBOARD, SCHEDULE & PROFILE ==================== */
     function statusLabel(code) {
       const tr = t();
       if (code === 'mumtaz') return tr.statusMumtaz;
@@ -1642,7 +1731,6 @@
       renderProfileView();
     }
 
-    /* ==================== QURAN READER (ARABIC UTHMANI ONLY) ==================== */
     function toArabicIndicDigits(num) {
       return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     }
@@ -1655,7 +1743,6 @@
     function saveQuranCache(key, data) {
       quranMemoryCache[key] = data;
       try {
-        // Keep cache size safe for localStorage
         const keys = Object.keys(quranMemoryCache);
         if (keys.length > 25) delete quranMemoryCache[keys[0]];
         localStorage.setItem(QURAN_CACHE_KEY, JSON.stringify(quranMemoryCache));
@@ -1676,7 +1763,6 @@
       quranInitialized = true;
       loadQuranCache();
 
-      // Populate Juz dropdown (1-30)
       const juzSel = document.getElementById('q-juz-select');
       juzSel.innerHTML = '';
       for (let j = 1; j <= 30; j++) {
@@ -1686,7 +1772,6 @@
         juzSel.appendChild(opt);
       }
 
-      // Load Surah list (with localStorage cache & minimal fallback)
       try {
         const cachedSurahs = localStorage.getItem(SURAH_LIST_KEY);
         if (cachedSurahs) {
@@ -1819,7 +1904,6 @@
           indicatorText = tr.qMetaJuz(jNum);
         }
 
-        // Render Metadata Bar
         if (ayahs.length > 0) {
           const first = ayahs[0];
           document.getElementById('qmeta-surah').textContent = surahTitle;
@@ -1829,7 +1913,6 @@
           metaBar.classList.remove('hidden');
         }
 
-        // Render pure Arabic Uthmani verses with Surah header transitions
         let lastSurahNum = null;
         let html = '';
         ayahs.forEach((a) => {
@@ -1853,9 +1936,7 @@
       }
     }
 
-    /* ==================== INIT ON LOAD ==================== */
     document.addEventListener('DOMContentLoaded', () => {
-      // Ensure non-auth modals are strictly hidden on load
       closeInstallModal();
       closeConfirmSaveModal();
 
