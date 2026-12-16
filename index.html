@@ -343,14 +343,21 @@
 
     <!-- ========== TAB 1: HARI INI (DAILY RECORDING DASHBOARD) ========== -->
     <section id="view-today" class="space-y-4">
-      <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span id="badge-active-record" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Rekod Harian Aktif</span>
-          <h2 id="today-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Hari Ke-1</h2>
+      <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span id="badge-active-record" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Rekod Harian Aktif</span>
+            <h2 id="today-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Hari Ke-1</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="day-selector" id="lbl-select-day" class="text-xs font-bold text-slate-600">Pilih Hari Program:</label>
+            <select id="day-selector" onchange="changeSelectedDay(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <label for="day-selector" id="lbl-select-day" class="text-xs font-bold text-slate-600">Pilih Hari Program:</label>
-          <select id="day-selector" onchange="changeSelectedDay(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+        <!-- Single Unified Date Selector (Hari / Tarikh / Bulan / Tahun) for the Selected Day (1–30) -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+          <p id="lbl-today-unified-date" class="text-[11px] font-bold text-emerald-900 mb-2">Tarikh Rekod Harian (Hari / Tarikh / Bulan / Tahun):</p>
+          <div id="picker-today"></div>
         </div>
       </div>
 
@@ -366,11 +373,6 @@
             <span id="lbl-murajaah-done" class="text-xs font-bold text-amber-900">Selesai</span>
             <input type="checkbox" id="today-murajaah-done" class="w-6 h-6 rounded-lg accent-amber-600 cursor-pointer">
           </label>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
-          <p id="lbl-murajaah-date" class="text-[11px] font-bold text-amber-900 mb-1.5">Tarikh Rekod Murajaah (Hari / Tarikh / Bulan / Tahun):</p>
-          <div id="picker-murajaah"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -409,11 +411,6 @@
           </label>
         </div>
 
-        <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70">
-          <p id="lbl-tilawah-date" class="text-[11px] font-bold text-teal-900 mb-1.5">Tarikh Rekod Tilawah (Hari / Tarikh / Bulan / Tahun):</p>
-          <div id="picker-tilawah"></div>
-        </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
           <div>
             <label id="lbl-tilawah-juz" class="block text-[11px] font-bold text-slate-600 mb-1">Juzuk Tilawah</label>
@@ -448,11 +445,6 @@
             <span id="lbl-hifz-done" class="text-xs font-bold text-emerald-900">Selesai Tasmi'</span>
             <input type="checkbox" id="today-hifz-done" class="w-6 h-6 rounded-lg accent-emerald-700 cursor-pointer">
           </label>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-          <p id="lbl-hifz-date" class="text-[11px] font-bold text-emerald-900 mb-1.5">Tarikh Rekod Hafazan Baharu (Hari / Tarikh / Bulan / Tahun):</p>
-          <div id="picker-hifz"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -810,6 +802,7 @@
         lblDayNum: 'Tarikh',
         lblMonth: 'Bulan',
         lblYear: 'Tahun',
+        lblTodayUnifiedDate: 'Tarikh Rekod Harian (Hari / Tarikh / Bulan / Tahun):',
         cardMurajaahTitle: 'Murajaah Hafazan Lama',
         cardMurajaahDesc: 'Rekod juzuk, surah atau muka surat yang diulang hafazan.',
         lblMurajaahDone: 'Selesai',
@@ -928,6 +921,7 @@
         lblDayNum: 'Date',
         lblMonth: 'Month',
         lblYear: 'Year',
+        lblTodayUnifiedDate: 'Daily Record Date (Day / Date / Month / Year):',
         cardMurajaahTitle: 'Previous Memorization Revision',
         cardMurajaahDesc: 'Record juzuk, surah or pages revised.',
         lblMurajaahDone: 'Done',
@@ -1046,6 +1040,7 @@
         lblDayNum: 'التاريخ',
         lblMonth: 'الشهر',
         lblYear: 'السنة',
+        lblTodayUnifiedDate: 'تاريخ السجل اليومي (اليوم / التاريخ / الشهر / السنة):',
         cardMurajaahTitle: 'مراجعة المحفوظ السابق',
         cardMurajaahDesc: 'سجّل الجزء أو السورة أو الصفحات التي تمت مراجعتها.',
         lblMurajaahDone: 'تم',
@@ -1269,11 +1264,11 @@
       setTxt('badge-active-record', tr.badgeActiveRecord);
       setTxt('today-heading', tr.dayHeading(selectedDay));
       setTxt('lbl-select-day', tr.lblSelectDay);
+      setTxt('lbl-today-unified-date', tr.lblTodayUnifiedDate);
 
       setTxt('card-murajaah-title', tr.cardMurajaahTitle);
       setTxt('card-murajaah-desc', tr.cardMurajaahDesc);
       setTxt('lbl-murajaah-done', tr.lblMurajaahDone);
-      setTxt('lbl-murajaah-date', tr.lblMurajaahDate);
       setTxt('lbl-murajaah-juz', tr.lblMurajaahJuz);
       setTxt('lbl-murajaah-surah', tr.lblMurajaahSurah);
       setTxt('lbl-murajaah-page', tr.lblMurajaahPage);
@@ -1282,7 +1277,6 @@
       setTxt('card-tilawah-title', tr.cardTilawahTitle);
       setTxt('card-tilawah-desc', tr.cardTilawahDesc);
       setTxt('lbl-tilawah-done', tr.lblTilawahDone);
-      setTxt('lbl-tilawah-date', tr.lblTilawahDate);
       setTxt('lbl-tilawah-juz', tr.lblTilawahJuz);
       setTxt('lbl-tilawah-h1', tr.lblTilawahH1);
       setTxt('lbl-tilawah-h2', tr.lblTilawahH2);
@@ -1291,7 +1285,6 @@
       setTxt('card-hifz-title', tr.cardHifzTitle);
       setTxt('card-hifz-desc', tr.cardHifzDesc);
       setTxt('lbl-hifz-done', tr.lblHifzDone);
-      setTxt('lbl-hifz-date', tr.lblHifzDate);
       setTxt('lbl-hifz-surah', tr.lblHifzSurah);
       setTxt('lbl-hifz-ayat', tr.lblHifzAyat);
       setTxt('lbl-hifz-status', tr.lblHifzStatus);
@@ -1478,13 +1471,13 @@
       let summaryHTML = '';
 
       if (context === 'murajaah') {
-        summaryHTML = `<strong>${tr.cardMurajaahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-murajaah')).full}`;
+        summaryHTML = `<strong>${tr.cardMurajaahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-today')).full}`;
       } else if (context === 'tilawah') {
-        summaryHTML = `<strong>${tr.cardTilawahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-tilawah')).full}`;
+        summaryHTML = `<strong>${tr.cardTilawahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-today')).full}`;
       } else if (context === 'hifz') {
-        summaryHTML = `<strong>${tr.cardHifzTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-hifz')).full}`;
+        summaryHTML = `<strong>${tr.cardHifzTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-today')).full}`;
       } else if (context === 'all') {
-        summaryHTML = `<strong>${tr.dayHeading(selectedDay)} — ${tr.btnSaveAll}</strong><br>${formatDateLocalized(readDatePicker('picker-hifz')).full}`;
+        summaryHTML = `<strong>${tr.dayHeading(selectedDay)} — ${tr.btnSaveAll}</strong><br>${formatDateLocalized(readDatePicker('picker-today')).full}`;
       } else if (context === 'profile') {
         const nm = document.getElementById('prof-fullname').value || currentUser.username;
         summaryHTML = `<strong>${nm}</strong><br>${tr.lblProfStartdate} ${formatDateLocalized(readDatePicker('picker-profile')).full}`;
@@ -1502,39 +1495,38 @@
       if (!currentUser) return;
       const d = currentUser.days[selectedDay];
 
-      if (pendingSaveContext === 'murajaah' || pendingSaveContext === 'all') {
-        const mDate = readDatePicker('picker-murajaah');
-        d.murajaah = {
-          done: document.getElementById('today-murajaah-done').checked,
-          juz: document.getElementById('today-murajaah-juz').value.trim(),
-          surah: document.getElementById('today-murajaah-surah').value.trim(),
-          page: document.getElementById('today-murajaah-page').value.trim(),
-          date: mDate
-        };
-        d.date = mDate;
-      }
-      if (pendingSaveContext === 'tilawah' || pendingSaveContext === 'all') {
-        const tiDate = readDatePicker('picker-tilawah');
-        d.tilawah = {
-          done: document.getElementById('today-tilawah-done').checked,
-          juz: document.getElementById('today-tilawah-juz').value.trim(),
-          h1: document.getElementById('today-tilawah-h1').checked,
-          h2: document.getElementById('today-tilawah-h2').checked,
-          date: tiDate
-        };
-        d.date = tiDate;
-      }
-      if (pendingSaveContext === 'hifz' || pendingSaveContext === 'all') {
-        const hDate = readDatePicker('picker-hifz');
-        d.hifz = {
-          done: document.getElementById('today-hifz-done').checked,
-          surah: document.getElementById('today-hifz-surah').value.trim(),
-          ayat: document.getElementById('today-hifz-ayat').value.trim(),
-          status: document.getElementById('today-hifz-status').value,
-          verifier: document.getElementById('today-hifz-verifier').value.trim(),
-          date: hDate
-        };
-        d.date = hDate;
+      if (pendingSaveContext === 'murajaah' || pendingSaveContext === 'tilawah' || pendingSaveContext === 'hifz' || pendingSaveContext === 'all') {
+        const unifiedDate = readDatePicker('picker-today');
+        d.date = unifiedDate;
+
+        if (pendingSaveContext === 'murajaah' || pendingSaveContext === 'all') {
+          d.murajaah = {
+            done: document.getElementById('today-murajaah-done').checked,
+            juz: document.getElementById('today-murajaah-juz').value.trim(),
+            surah: document.getElementById('today-murajaah-surah').value.trim(),
+            page: document.getElementById('today-murajaah-page').value.trim(),
+            date: unifiedDate
+          };
+        }
+        if (pendingSaveContext === 'tilawah' || pendingSaveContext === 'all') {
+          d.tilawah = {
+            done: document.getElementById('today-tilawah-done').checked,
+            juz: document.getElementById('today-tilawah-juz').value.trim(),
+            h1: document.getElementById('today-tilawah-h1').checked,
+            h2: document.getElementById('today-tilawah-h2').checked,
+            date: unifiedDate
+          };
+        }
+        if (pendingSaveContext === 'hifz' || pendingSaveContext === 'all') {
+          d.hifz = {
+            done: document.getElementById('today-hifz-done').checked,
+            surah: document.getElementById('today-hifz-surah').value.trim(),
+            ayat: document.getElementById('today-hifz-ayat').value.trim(),
+            status: document.getElementById('today-hifz-status').value,
+            verifier: document.getElementById('today-hifz-verifier').value.trim(),
+            date: unifiedDate
+          };
+        }
       }
       if (pendingSaveContext === 'profile') {
         currentUser.profile = {
@@ -1623,9 +1615,7 @@
       document.getElementById('today-heading').textContent = t().dayHeading(selectedDay);
       document.getElementById('day-selector').value = String(selectedDay);
 
-      document.getElementById('picker-murajaah').innerHTML = buildDatePickerHTML('picker-murajaah', d.murajaah?.date || d.date || getTodayDateObj());
-      document.getElementById('picker-tilawah').innerHTML = buildDatePickerHTML('picker-tilawah', d.tilawah?.date || d.date || getTodayDateObj());
-      document.getElementById('picker-hifz').innerHTML = buildDatePickerHTML('picker-hifz', d.hifz?.date || d.date || getTodayDateObj());
+      document.getElementById('picker-today').innerHTML = buildDatePickerHTML('picker-today', d.date || getTodayDateObj());
 
       document.getElementById('today-murajaah-done').checked = !!d.murajaah?.done;
       document.getElementById('today-murajaah-juz').value = d.murajaah?.juz || '';
