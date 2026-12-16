@@ -3,57 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyHifz Dawwam — Aplikasi Kemajuan Hafazan Murid</title>
-  <!-- Tailwind CSS CDN -->
+  <title>MyHifz Dawwam — Hamalah al-Quran 2026</title>
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Inter & Amiri (for crisp Uthmani Quran script) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    .font-arabic {
+    .font-quran {
       font-family: 'Amiri', serif;
+      line-height: 2.35;
+      word-spacing: 2px;
     }
     .emerald-header {
-      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
     }
     .gold-gradient {
       background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
     }
+    .ayah-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #065f46;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      margin: 0 4px;
+      font-size: 0.9em;
+    }
+    /* Custom subtle scrollbar for Quran box & tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      main { padding-bottom: 0 !important; max-width: 100% !important; }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      #view-today, #view-quran, #view-schedule { display: none !important; }
+      #view-profile { display: block !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-  <!-- ==================== 1. MODAL LOG MASUK / DAFTAR RINGKAS (DEFAULT FIRST VIEW) ==================== -->
+  <!-- ==================== 1. AUTH MODAL (LOGIN / REGISTER RINGKAS) ==================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 bg-emerald-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-6 sm:p-7 my-auto">
-      <!-- Bar Atas: Logo & Pilihan Bahasa Sebenar -->
+      <!-- Top Bar: Brand + Language Switcher -->
       <div class="flex items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-md">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center font-quran text-2xl font-bold shadow-md shrink-0">
             حفظ
           </div>
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold tracking-wider uppercase">
-              MYHIFZ DAWWAM
+              MYHIFZ DAWWAM 2026
             </span>
             <h1 id="auth-brand-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">
               Hamalah al-Quran
             </h1>
           </div>
         </div>
-        <!-- Butang Tukar Bahasa (BM / EN / عربي) -->
+        <!-- Language Switcher -->
         <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold shrink-0">
           <button type="button" id="auth-lang-ms" onclick="setLanguage('ms')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white transition cursor-pointer">BM</button>
           <button type="button" id="auth-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
@@ -61,46 +86,46 @@
         </div>
       </div>
 
-      <!-- Tab Daftar / Log Masuk -->
+      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-5">
         <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-900 shadow-sm transition cursor-pointer">
           Daftar Akaun Baharu
         </button>
         <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          Log Masuk Sedia Ada
+          Log Masuk Akaun Sedia Ada
         </button>
       </div>
 
-      <!-- Mesej Ralat -->
+      <!-- Error Feedback -->
       <div id="auth-feedback" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold"></div>
 
-      <!-- Borang Daftar Akaun Ringkas (Nama Pengguna & Kata Laluan SAHAJA) -->
+      <!-- Register Form (Username & Password ONLY) -->
       <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4">
         <div>
           <label id="lbl-reg-username" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pengguna (Login) *</label>
-          <input type="text" id="reg-username" required minlength="3" placeholder="cth: aisyah12" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="text" id="reg-username" required minlength="3" autocomplete="username" placeholder="cth: aisyah12" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
         <div>
           <label id="lbl-reg-password" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Laluan *</label>
-          <input type="password" id="reg-password" required minlength="4" placeholder="Minimum 4 aksara" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="password" id="reg-password" required minlength="4" autocomplete="new-password" placeholder="Minimum 4 aksara" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
         <p id="reg-hint-profile" class="text-[11px] text-slate-600 leading-relaxed bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
-          * Maklumat lengkap murid (Nama Penuh, Kelas/Halaqah, Sekolah, Tingkatan & Tarikh Mula) boleh dikemas kini di dalam tab <strong>Profil & Cetak</strong> selepas log masuk.
+          * Maklumat lengkap murid (Nama Penuh, Kelas/Halaqah, Sekolah, Tingkatan & Tarikh Mula) boleh dikemas kini di dalam tab Profil & Cetak selepas log masuk.
         </p>
         <button type="submit" id="btn-submit-register" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
           Daftar Akaun & Teruskan &rarr;
         </button>
       </form>
 
-      <!-- Borang Log Masuk Sedia Ada -->
+      <!-- Login Form -->
       <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4">
         <div>
           <label id="lbl-login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pengguna (Login) *</label>
-          <input type="text" id="login-username" required placeholder="Masukkan nama pengguna anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan nama pengguna anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
         <div>
           <label id="lbl-login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Laluan *</label>
-          <input type="password" id="login-password" required placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata laluan anda" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
         </div>
         <button type="submit" id="btn-submit-login" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition cursor-pointer">
           Log Masuk Sekarang &rarr;
@@ -109,12 +134,39 @@
     </div>
   </div>
 
-  <!-- ==================== 2. MODAL PENGESAHAN SIMPAN (CONFIRM SAVE) ==================== -->
+  <!-- ==================== 2. INSTALL APP INFO MODAL (HIDDEN BY DEFAULT) ==================== -->
+  <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-md p-6 relative">
+      <button type="button" onclick="closeInstallModal()" class="absolute top-4 end-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer" aria-label="Tutup">&times;</button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center font-quran text-2xl font-bold shrink-0">حفظ</div>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">PWA / HOME SCREEN</span>
+          <h3 id="install-title" class="text-base sm:text-lg font-extrabold text-slate-900">Pasang MyHifz Dawwam</h3>
+        </div>
+      </div>
+      <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p id="install-android-title" class="font-bold text-slate-900 mb-1">1. Telefon Android (Google Chrome)</p>
+          <p id="install-android-desc">Tekan ikon 3 titik (⋮) di penjuru kanan atas Chrome, kemudian pilih "Add to Home screen" atau "Install app".</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p id="install-ios-title" class="font-bold text-slate-900 mb-1">2. iPhone / iPad (Safari)</p>
+          <p id="install-ios-desc">Tekan ikon Kongsi (Share) di bahagian bawah Safari, skrol ke bawah dan pilih "Add to Home Screen".</p>
+        </div>
+      </div>
+      <button type="button" id="btn-close-install" onclick="closeInstallModal()" class="mt-5 w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow transition cursor-pointer">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. CONFIRM SAVE MODAL (HIDDEN BY DEFAULT) ==================== -->
   <div id="confirm-save-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-sm p-6 text-center">
       <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-3 text-xl font-extrabold">&#10003;</div>
-      <h3 id="confirm-save-title" class="text-lg font-extrabold text-slate-900 mb-1.5">Sahkan Simpan Rekod?</h3>
-      <p id="confirm-save-desc" class="text-xs text-slate-600 leading-relaxed mb-3">Adakah anda pasti mahu mengesahkan dan menyimpan rekod ini?</p>
+      <h3 id="confirm-save-title" class="text-lg font-extrabold text-slate-900 mb-1.5">Sahkan Simpan?</h3>
+      <p id="confirm-save-desc" class="text-xs text-slate-600 leading-relaxed mb-3">Sila semak maklumat dan tarikh sebelum mengesahkan simpanan:</p>
       <div id="confirm-save-summary" class="text-[11px] font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-5 text-start leading-relaxed"></div>
       <div class="grid grid-cols-2 gap-2.5">
         <button id="btn-confirm-cancel" type="button" onclick="closeConfirmSaveModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
@@ -127,92 +179,89 @@
     </div>
   </div>
 
-  <!-- ==================== 3. NOTIFIKASI TOAST ==================== -->
-  <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-900 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold border border-amber-400/50"></div>
+  <!-- ==================== 4. TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-emerald-900 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold border border-amber-400/50 whitespace-nowrap"></div>
 
-  <!-- ==================== 4. HEADER UTAMA APLIKASI ==================== -->
+  <!-- ==================== 5. MAIN TOP HEADER ==================== -->
   <header class="emerald-header text-white sticky top-0 z-30 shadow-md no-print">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-950/60 border border-amber-400/40 text-amber-300 flex items-center justify-center font-arabic text-xl font-bold shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-950/60 border border-amber-400/40 text-amber-300 flex items-center justify-center font-quran text-xl font-bold shadow-sm shrink-0">
           حفظ
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="font-extrabold text-sm sm:text-base tracking-tight">MyHifz Dawwam</span>
             <span id="header-user-pill" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30 text-[10px] font-bold">
               @pelajar
             </span>
           </div>
-          <p id="header-student-summary" class="text-[11px] text-emerald-100 truncate max-w-[200px] sm:max-w-xs">
+          <p id="header-student-summary" class="text-[11px] text-emerald-100 truncate max-w-[180px] sm:max-w-xs">
             Sila log masuk...
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Penukar Bahasa (BM / EN / عربي) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Compact Pasang App Trigger -->
+        <button type="button" id="btn-top-install" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-[11px] shadow-sm transition cursor-pointer">
+          Pasang App
+        </button>
+        <!-- Language Switcher -->
         <div class="flex items-center bg-emerald-950/60 p-1 rounded-xl border border-emerald-700/80 text-[11px] font-bold">
-          <button type="button" id="top-lang-ms" onclick="setLanguage('ms')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer">BM</button>
-          <button type="button" id="top-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">EN</button>
-          <button type="button" id="top-lang-ar" onclick="setLanguage('ar')" class="px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">عربي</button>
+          <button type="button" id="top-lang-ms" onclick="setLanguage('ms')" class="px-2 py-0.5 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer">BM</button>
+          <button type="button" id="top-lang-en" onclick="setLanguage('en')" class="px-2 py-0.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">EN</button>
+          <button type="button" id="top-lang-ar" onclick="setLanguage('ar')" class="px-2 py-0.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer">عربي</button>
         </div>
-        <button type="button" id="btn-top-logout" onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900 text-emerald-50 border border-emerald-700/80 font-semibold text-xs transition cursor-pointer">
+        <button type="button" id="btn-top-logout" onclick="handleLogout()" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900 text-emerald-50 border border-emerald-700/80 font-semibold text-[11px] transition cursor-pointer">
           Log Keluar
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== 5. KANDUNGAN UTAMA ==================== -->
+  <!-- ==================== 6. MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-28 space-y-5">
 
-    <!-- Kad Ringkasan KPI 4 Kolum -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+    <!-- KPI Summary Cards (4 cols) -->
+    <section id="kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <p id="stat-lbl-overall" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kemajuan 30 Hari</p>
         <p id="stat-overall-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0%</p>
         <p id="stat-overall-sub" class="text-[11px] text-slate-500 mt-0.5">0 / 90 tugasan selesai</p>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <p id="stat-lbl-days" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hari Selesai</p>
         <p id="stat-days-count" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0 / 30</p>
         <p id="stat-days-sub" class="text-[11px] text-slate-500 mt-0.5">Hari lengkap 3 tugasan</p>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <p id="stat-lbl-tasmi" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Tasmi'</p>
-        <p id="stat-tasmi-latest" class="text-base sm:text-lg font-extrabold text-teal-800 mt-2 truncate">Belum Mula</p>
+        <p id="stat-tasmi-latest" class="text-base sm:text-lg font-extrabold text-teal-800 mt-2 truncate">Belum Tasmi'</p>
         <p id="stat-tasmi-sub" class="text-[11px] text-slate-500 mt-0.5">Rekod terkini</p>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm print-card">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <p id="stat-lbl-date" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tarikh Rekod</p>
         <p id="stat-current-date" class="text-xs sm:text-sm font-extrabold text-emerald-900 mt-2 leading-snug">-</p>
         <p id="stat-current-day" class="text-[11px] text-amber-700 font-semibold mt-0.5">-</p>
       </div>
     </section>
 
-    <!-- ========== TAB 1: REKOD HARIAN (HARI INI) ========== -->
+    <!-- ========== TAB 1: HARI INI (DAILY RECORDING DASHBOARD) ========== -->
     <section id="view-today" class="space-y-4">
-      <!-- Bar Tarikh Rekod Harian Global -->
-      <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span id="badge-active-record" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Rekod Harian Aktif</span>
-            <h2 id="today-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Hari Ke-1</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="day-selector" id="lbl-select-day" class="text-xs font-bold text-slate-600">Pilih Hari Program:</label>
-            <select id="day-selector" onchange="changeSelectedDay(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
-          </div>
+      <!-- Active Day Selector Card -->
+      <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="badge-active-record" class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Rekod Harian Aktif</span>
+          <h2 id="today-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Hari Ke-1</h2>
         </div>
-        <!-- Pemilih Hari / Tarikh / Bulan / Tahun Global -->
-        <div class="pt-2 border-t border-slate-100">
-          <p id="lbl-global-date-title" class="text-[11px] font-bold text-slate-600 mb-2">Tarikh Rekod Utama (Hari, Tarikh, Bulan & Tahun):</p>
-          <div id="picker-global"></div>
+        <div class="flex items-center gap-2">
+          <label for="day-selector" id="lbl-select-day" class="text-xs font-bold text-slate-600">Pilih Hari Program:</label>
+          <select id="day-selector" onchange="changeSelectedDay(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
         </div>
       </div>
 
-      <!-- Bahagian 1: Murajaah Hafazan Lama -->
+      <!-- 1. Murajaah Hafazan Lama -->
       <div class="bg-white rounded-3xl border border-amber-200 shadow-sm p-5 space-y-4">
         <div class="flex items-start justify-between gap-4">
           <div>
@@ -226,9 +275,8 @@
           </label>
         </div>
 
-        <!-- Pemilih Hari / Tarikh / Bulan / Tahun Murajaah -->
         <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
-          <p id="lbl-murajaah-date" class="text-[11px] font-bold text-amber-900 mb-1.5">Tarikh Rekod Murajaah:</p>
+          <p id="lbl-murajaah-date" class="text-[11px] font-bold text-amber-900 mb-1.5">Tarikh Rekod Murajaah (Hari / Tarikh / Bulan / Tahun):</p>
           <div id="picker-murajaah"></div>
         </div>
 
@@ -249,17 +297,17 @@
 
         <div class="flex justify-end">
           <button type="button" id="btn-save-murajaah" onclick="promptConfirmSave('murajaah')" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow transition cursor-pointer">
-            Simpan Rekod Murajaah
+            Simpan Murajaah
           </button>
         </div>
       </div>
 
-      <!-- Bahagian 2: Tilawah Al-Quran -->
+      <!-- 2. Tilawah Al-Quran -->
       <div class="bg-white rounded-3xl border border-teal-200 shadow-sm p-5 space-y-4">
         <div class="flex items-start justify-between gap-4">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[10px] font-bold mb-1">2. TILAWAH</span>
-            <h3 id="card-tilawah-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Tilawah al-Quran (1 Juzuk / Hari)</h3>
+            <h3 id="card-tilawah-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Tilawah Al-Quran</h3>
             <p id="card-tilawah-desc" class="text-xs text-slate-600 mt-0.5">Tandakan separuh pertama dan kedua untuk sasaran khatam 30 juzuk.</p>
           </div>
           <label class="inline-flex items-center gap-2 cursor-pointer mt-1 shrink-0">
@@ -268,9 +316,8 @@
           </label>
         </div>
 
-        <!-- Pemilih Hari / Tarikh / Bulan / Tahun Tilawah -->
         <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70">
-          <p id="lbl-tilawah-date" class="text-[11px] font-bold text-teal-900 mb-1.5">Tarikh Rekod Tilawah:</p>
+          <p id="lbl-tilawah-date" class="text-[11px] font-bold text-teal-900 mb-1.5">Tarikh Rekod Tilawah (Hari / Tarikh / Bulan / Tahun):</p>
           <div id="picker-tilawah"></div>
         </div>
 
@@ -291,17 +338,17 @@
 
         <div class="flex justify-end">
           <button type="button" id="btn-save-tilawah" onclick="promptConfirmSave('tilawah')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow transition cursor-pointer">
-            Simpan Rekod Tilawah
+            Simpan Tilawah
           </button>
         </div>
       </div>
 
-      <!-- Bahagian 3: Hafazan Baharu & Tasmi' -->
+      <!-- 3. Hafazan Baharu & Tasmi' -->
       <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-5 space-y-4">
         <div class="flex items-start justify-between gap-4">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold mb-1">3. HAFAZAN BAHARU & TASMI'</span>
-            <h3 id="card-hifz-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Hafazan Baharu & Pengesahan Tasmi'</h3>
+            <h3 id="card-hifz-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Hafazan Baharu & Tasmi'</h3>
             <p id="card-hifz-desc" class="text-xs text-slate-600 mt-0.5">Catatkan surah, ayat/muka surat, status tasmi' serta catatan penyemak.</p>
           </div>
           <label class="inline-flex items-center gap-2 cursor-pointer mt-1 shrink-0">
@@ -310,9 +357,8 @@
           </label>
         </div>
 
-        <!-- Pemilih Hari / Tarikh / Bulan / Tahun Hafazan Baharu -->
         <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
-          <p id="lbl-hifz-date" class="text-[11px] font-bold text-emerald-900 mb-1.5">Tarikh Rekod Hafazan & Tasmi':</p>
+          <p id="lbl-hifz-date" class="text-[11px] font-bold text-emerald-900 mb-1.5">Tarikh Rekod Hafazan Baharu (Hari / Tarikh / Bulan / Tahun):</p>
           <div id="picker-hifz"></div>
         </div>
 
@@ -342,12 +388,12 @@
 
         <div class="flex justify-end">
           <button type="button" id="btn-save-hifz" onclick="promptConfirmSave('hifz')" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow transition cursor-pointer">
-            Simpan Rekod Hafazan
+            Simpan Hafazan Baharu
           </button>
         </div>
       </div>
 
-      <!-- Butang Simpan Semua Rekod Harian -->
+      <!-- Save All Daily Record Button -->
       <div class="flex justify-end pt-1">
         <button type="button" id="btn-save-all" onclick="promptConfirmSave('all')" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl gold-gradient hover:opacity-95 text-emerald-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
           Simpan Semua Rekod Harian
@@ -355,23 +401,164 @@
       </div>
     </section>
 
-    <!-- ========== TAB 2: JADUAL 30 HARI ========== -->
-    <section id="view-schedule" class="hidden space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div class="mb-4">
-          <h2 id="sched-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Jadual Kemajuan 30 Hari</h2>
-          <p id="sched-sub" class="text-xs text-slate-500">Klik mana-mana baris untuk membuka dan mengemas kini rekod hari tersebut.</p>
+    <!-- ========== TAB 2: BACAAN AL-QURAN (ARABIC UTHMANI ONLY) ========== -->
+    <section id="view-quran" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase tracking-wider">RASM UTHMANI</span>
+            <h2 id="quran-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Bacaan Al-Quran</h2>
+          </div>
+          <!-- Font Size Controls -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" onclick="adjustQuranFont(-2)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-800 font-bold text-xs shadow-sm cursor-pointer">A-</button>
+            <span id="quran-font-label" class="px-2 text-[11px] font-bold text-slate-600">26px</span>
+            <button type="button" onclick="adjustQuranFont(2)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-800 font-bold text-xs shadow-sm cursor-pointer">A+</button>
+          </div>
         </div>
+
+        <!-- 4 Mode Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" id="qmode-ayah" onclick="switchQuranMode('ayah')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">Ikut Ayat</button>
+          <button type="button" id="qmode-page" onclick="switchQuranMode('page')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Ikut Muka Surat</button>
+          <button type="button" id="qmode-maqra" onclick="switchQuranMode('maqra')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Ikut Maqra' / Rub'</button>
+          <button type="button" id="qmode-juz" onclick="switchQuranMode('juz')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Ikut Juzuk</button>
+        </div>
+
+        <!-- Mode Controls Panel -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <!-- Mode 1: By Ayat (Surah & Range) -->
+          <div id="qctrl-ayah" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div class="sm:col-span-2">
+              <label id="lbl-q-surah" class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Surah (1–114)</label>
+              <select id="q-surah-select" onchange="onSurahSelectChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label id="lbl-q-start" class="block text-[11px] font-bold text-slate-600 mb-1">Ayat Mula</label>
+                <input type="number" id="q-ayah-start" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+              </div>
+              <div>
+                <label id="lbl-q-end" class="block text-[11px] font-bold text-slate-600 mb-1">Ayat Akhir</label>
+                <input type="number" id="q-ayah-end" min="1" value="7" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+              </div>
+            </div>
+            <button type="button" id="btn-q-load-ayah" onclick="loadQuranContent()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow transition cursor-pointer">
+              Papar Ayat
+            </button>
+          </div>
+
+          <!-- Mode 2: By Page (1-604) -->
+          <div id="qctrl-page" class="hidden flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[140px]">
+              <label id="lbl-q-page" class="block text-[11px] font-bold text-slate-600 mb-1">Muka Surat (1–604)</label>
+              <input type="number" id="q-page-input" min="1" max="604" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepQuran('page', -1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&larr;</button>
+              <button type="button" id="btn-q-load-page" onclick="loadQuranContent()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow cursor-pointer">Papar</button>
+              <button type="button" onclick="stepQuran('page', 1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&rarr;</button>
+            </div>
+          </div>
+
+          <!-- Mode 3: By Maqra' / Rub' (1-240) -->
+          <div id="qctrl-maqra" class="hidden flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[140px]">
+              <label id="lbl-q-maqra" class="block text-[11px] font-bold text-slate-600 mb-1">Maqra' / Rub' (1–240)</label>
+              <input type="number" id="q-maqra-input" min="1" max="240" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800">
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepQuran('maqra', -1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&larr;</button>
+              <button type="button" id="btn-q-load-maqra" onclick="loadQuranContent()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow cursor-pointer">Papar</button>
+              <button type="button" onclick="stepQuran('maqra', 1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&rarr;</button>
+            </div>
+          </div>
+
+          <!-- Mode 4: By Juz (1-30) -->
+          <div id="qctrl-juz" class="hidden flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[140px]">
+              <label id="lbl-q-juz" class="block text-[11px] font-bold text-slate-600 mb-1">Juzuk (1–30)</label>
+              <select id="q-juz-select" onchange="loadQuranContent()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800"></select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="stepQuran('juz', -1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&larr;</button>
+              <button type="button" id="btn-q-load-juz" onclick="loadQuranContent()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow cursor-pointer">Papar</button>
+              <button type="button" onclick="stepQuran('juz', 1)" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">&rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata Header Bar -->
+        <div id="quran-meta-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+          <span id="qmeta-surah">-</span>
+          <div class="flex flex-wrap gap-2">
+            <span id="qmeta-juz" class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200">-</span>
+            <span id="qmeta-page" class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200">-</span>
+            <span id="qmeta-maqra" class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200">-</span>
+          </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="quran-loading" class="hidden py-12 text-center">
+          <div class="w-8 h-8 border-4 border-emerald-200 border-t-emerald-800 rounded-full animate-spin mx-auto mb-3"></div>
+          <p id="quran-loading-txt" class="text-xs font-bold text-emerald-900">Memuatkan ayat Al-Quran...</p>
+        </div>
+
+        <!-- Error Message Box -->
+        <div id="quran-error" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold text-center"></div>
+
+        <!-- Arabic Uthmani Reading Container (ALWAYS RTL) -->
+        <div id="quran-reader-box" dir="rtl" class="bg-amber-50/30 border border-amber-200/80 rounded-3xl p-5 sm:p-8 min-h-[260px] text-right shadow-inner">
+          <div id="quran-text-content" class="font-quran text-slate-900 text-justify" style="font-size: 26px;"></div>
+        </div>
+
+        <!-- Bottom Prev/Next Continuous Reading Controls -->
+        <div id="quran-bottom-nav" class="flex items-center justify-between gap-3 pt-1">
+          <button type="button" id="btn-q-prev" onclick="navigateQuranContinuous(-1)" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition cursor-pointer">
+            &larr; Sebelumnya
+          </button>
+          <span id="quran-bottom-indicator" class="text-xs font-bold text-slate-500"></span>
+          <button type="button" id="btn-q-next" onclick="navigateQuranContinuous(1)" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow transition cursor-pointer">
+            Seterusnya &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: JADUAL 30 HARI ========== -->
+    <section id="view-schedule" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="sched-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Jadual 30 Hari</h2>
+            <p id="sched-sub" class="text-xs text-slate-500">Klik mana-mana baris untuk membuka dan mengemas kini rekod hari tersebut.</p>
+          </div>
+          <!-- Filter by Date (Day / Date / Month / Year) -->
+          <button type="button" id="btn-sched-clear-filter" onclick="clearScheduleFilter()" class="hidden px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">
+            Papar Semua 30 Hari
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p id="lbl-sched-filter" class="text-[11px] font-bold text-slate-600 mb-1.5">Tapis / Lihat Mengikut Tarikh (Pilihan):</p>
+          <div id="picker-schedule"></div>
+          <div class="mt-2 flex justify-end">
+            <button type="button" id="btn-sched-apply-filter" onclick="applyScheduleFilter()" class="px-4 py-1.5 rounded-xl bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+              Tapis Tarikh Ini
+            </button>
+          </div>
+        </div>
+
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-xs text-start border-collapse">
             <thead class="bg-emerald-900 text-white">
               <tr>
-                <th id="th-dayno" class="px-3 py-3 text-start font-bold">Hari</th>
-                <th id="th-date" class="px-3 py-3 text-start font-bold">Hari / Tarikh / Bulan / Tahun</th>
-                <th id="th-murajaah" class="px-3 py-3 text-center font-bold">Murajaah</th>
-                <th id="th-tilawah" class="px-3 py-3 text-center font-bold">Tilawah</th>
-                <th id="th-hifz" class="px-3 py-3 text-center font-bold">Hafazan & Tasmi'</th>
-                <th id="th-status" class="px-3 py-3 text-center font-bold">Kemajuan</th>
+                <th id="th-dayno" class="px-3 py-3 text-start font-bold whitespace-nowrap">Hari</th>
+                <th id="th-date" class="px-3 py-3 text-start font-bold whitespace-nowrap">Hari / Tarikh / Bulan / Tahun</th>
+                <th id="th-murajaah" class="px-3 py-3 text-center font-bold whitespace-nowrap">Murajaah</th>
+                <th id="th-tilawah" class="px-3 py-3 text-center font-bold whitespace-nowrap">Tilawah</th>
+                <th id="th-hifz" class="px-3 py-3 text-start font-bold whitespace-nowrap">Hafazan Baharu</th>
+                <th id="th-status" class="px-3 py-3 text-center font-bold whitespace-nowrap">Kemajuan</th>
               </tr>
             </thead>
             <tbody id="schedule-table-body" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -380,7 +567,7 @@
       </div>
     </section>
 
-    <!-- ========== TAB 3: PROFIL & CETAK ========== -->
+    <!-- ========== TAB 4: PROFIL & CETAK ========== -->
     <section id="view-profile" class="hidden space-y-4">
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 print-card">
         <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
@@ -388,7 +575,7 @@
             <h2 id="prof-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Profil Murid & Laporan Rasmi</h2>
             <p id="prof-sub" class="text-xs text-slate-500">Lengkapkan butiran diri murid untuk paparan sijil dan cetakan laporan.</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">MYHIFZ DAWWAM</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">MYHIFZ DAWWAM 2026</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -412,58 +599,74 @@
               <option value="Tingkatan 3 (Juz 13–18)">Tingkatan 3 (Juz 13–18)</option>
               <option value="Tingkatan 4 (Juz 19–24)">Tingkatan 4 (Juz 19–24)</option>
               <option value="Tingkatan 5 (Juz 25–30)">Tingkatan 5 (Juz 25–30)</option>
+              <option value="Terbuka / Dewasa">Terbuka / Dewasa</option>
             </select>
           </div>
         </div>
 
-        <!-- Pemilih Hari / Tarikh / Bulan / Tahun untuk Tarikh Mula Program -->
         <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
-          <p id="lbl-prof-startdate" class="text-xs font-bold text-emerald-900 mb-2">Tarikh Mula Program (Hari, Tarikh, Bulan & Tahun):</p>
+          <p id="lbl-prof-startdate" class="text-xs font-bold text-emerald-900 mb-2">Tarikh Mula Program (Hari / Tarikh / Bulan / Tahun):</p>
           <div id="picker-profile"></div>
         </div>
 
-        <!-- Ringkasan Laporan Bercetak -->
+        <!-- Printable Summary Box -->
         <div id="print-summary-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5"></div>
 
         <div class="flex flex-wrap gap-2.5 pt-2 no-print">
           <button id="btn-save-profile" type="button" onclick="promptConfirmSave('profile')" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs shadow transition cursor-pointer">
-            Simpan Profil Murid
+            Simpan Profil
           </button>
           <button id="btn-print" type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold text-xs shadow cursor-pointer">
-            Cetak / Simpan PDF Laporan
+            Cetak / Simpan PDF
           </button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== 6. NAVIGASI BAWAH ==================== -->
+  <!-- ==================== 7. BOTTOM NAVIGATION BAR ==================== -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg no-print">
-    <div class="max-w-5xl mx-auto grid grid-cols-3">
-      <button type="button" id="nav-today" onclick="switchView('today')" class="py-3.5 flex flex-col items-center justify-center text-emerald-800 font-bold text-xs border-t-2 border-emerald-800 cursor-pointer">
-        <span id="nav-lbl-today">Rekod Harian</span>
+    <div class="max-w-5xl mx-auto grid grid-cols-4">
+      <button type="button" id="nav-today" onclick="switchView('today')" class="py-3 flex flex-col items-center justify-center gap-0.5 text-emerald-800 font-bold text-[11px] sm:text-xs border-t-2 border-emerald-800 cursor-pointer">
+        <span class="text-base leading-none">&#128221;</span>
+        <span id="nav-lbl-today">Hari Ini</span>
       </button>
-      <button type="button" id="nav-schedule" onclick="switchView('schedule')" class="py-3.5 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer">
+      <button type="button" id="nav-quran" onclick="switchView('quran')" class="py-3 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold text-[11px] sm:text-xs border-t-2 border-transparent cursor-pointer">
+        <span class="text-base leading-none">&#128214;</span>
+        <span id="nav-lbl-quran">Bacaan Al-Quran</span>
+      </button>
+      <button type="button" id="nav-schedule" onclick="switchView('schedule')" class="py-3 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold text-[11px] sm:text-xs border-t-2 border-transparent cursor-pointer">
+        <span class="text-base leading-none">&#128197;</span>
         <span id="nav-lbl-schedule">Jadual 30 Hari</span>
       </button>
-      <button type="button" id="nav-profile" onclick="switchView('profile')" class="py-3.5 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer">
+      <button type="button" id="nav-profile" onclick="switchView('profile')" class="py-3 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold text-[11px] sm:text-xs border-t-2 border-transparent cursor-pointer">
+        <span class="text-base leading-none">&#128100;</span>
         <span id="nav-lbl-profile">Profil & Cetak</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== 7. SKRIP LOGIK APLIKASI ==================== -->
+  <!-- ==================== 8. APPLICATION LOGIC ==================== -->
   <script>
-    const DB_KEY = 'myhifz_dawwam_v3_users';
-    const SESSION_KEY = 'myhifz_dawwam_v3_session';
-    const LANG_KEY = 'myhifz_dawwam_v3_lang';
+    const DB_KEY = 'myhifz_dawwam_db_v2';
+    const SESSION_KEY = 'myhifz_dawwam_current_user';
+    const LANG_KEY = 'myhifz_dawwam_lang';
+    const QURAN_CACHE_KEY = 'myhifz_dawwam_quran_cache_v1';
+    const SURAH_LIST_KEY = 'myhifz_dawwam_surah_list_v1';
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'ms';
     let currentUser = null;
     let selectedDay = 1;
     let pendingSaveContext = 'all';
+    let scheduleFilterIso = null;
 
-    // Nama hari & bulan mengikut bahasa
+    // Quran Reader State
+    let quranMode = 'ayah';
+    let quranFontSize = 26;
+    let surahList = [];
+    let quranMemoryCache = {};
+    let quranInitialized = false;
+
     const DAYS_OF_WEEK = {
       ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
       en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -490,6 +693,13 @@
         lblLoginPass: 'Kata Laluan *',
         btnLoginSubmit: 'Log Masuk Sekarang →',
         pleaseLogin: 'Sila log masuk...',
+        btnInstall: 'Pasang App',
+        installTitle: 'Pasang MyHifz Dawwam',
+        installAndroidTitle: '1. Telefon Android (Google Chrome)',
+        installAndroidDesc: 'Tekan ikon 3 titik (⋮) di penjuru kanan atas Chrome, kemudian pilih "Add to Home screen" atau "Install app".',
+        installIosTitle: '2. iPhone / iPad (Safari)',
+        installIosDesc: 'Tekan ikon Kongsi (Share) di bahagian bawah Safari, skrol ke bawah dan pilih "Add to Home Screen".',
+        btnClose: 'Tutup',
         btnLogout: 'Log Keluar',
         statOverall: 'Kemajuan 30 Hari',
         statOverallSub: (done) => `${done} / 90 tugasan selesai`,
@@ -501,7 +711,6 @@
         badgeActiveRecord: 'Rekod Harian Aktif',
         dayHeading: (d) => `Hari Ke-${d}`,
         lblSelectDay: 'Pilih Hari Program:',
-        lblGlobalDateTitle: 'Tarikh Rekod Utama (Hari, Tarikh, Bulan & Tahun):',
         lblDayName: 'Hari',
         lblDayNum: 'Tarikh',
         lblMonth: 'Bulan',
@@ -509,62 +718,85 @@
         cardMurajaahTitle: 'Murajaah Hafazan Lama',
         cardMurajaahDesc: 'Rekod juzuk, surah atau muka surat yang diulang hafazan.',
         lblMurajaahDone: 'Selesai',
-        lblMurajaahDate: 'Tarikh Rekod Murajaah:',
+        lblMurajaahDate: 'Tarikh Rekod Murajaah (Hari / Tarikh / Bulan / Tahun):',
         lblMurajaahJuz: 'Juzuk',
         lblMurajaahSurah: 'Surah',
         lblMurajaahPage: 'Muka Surat',
-        btnSaveMurajaah: 'Simpan Rekod Murajaah',
-        cardTilawahTitle: 'Tilawah al-Quran (1 Juzuk / Hari)',
+        btnSaveMurajaah: 'Simpan Murajaah',
+        cardTilawahTitle: 'Tilawah Al-Quran',
         cardTilawahDesc: 'Tandakan separuh pertama dan kedua untuk sasaran khatam 30 juzuk.',
         lblTilawahDone: 'Selesai',
-        lblTilawahDate: 'Tarikh Rekod Tilawah:',
+        lblTilawahDate: 'Tarikh Rekod Tilawah (Hari / Tarikh / Bulan / Tahun):',
         lblTilawahJuz: 'Juzuk Tilawah',
         lblTilawahH1: 'Separuh Pertama',
         lblTilawahH2: 'Separuh Kedua',
-        btnSaveTilawah: 'Simpan Rekod Tilawah',
-        cardHifzTitle: "Hafazan Baharu & Pengesahan Tasmi'",
+        btnSaveTilawah: 'Simpan Tilawah',
+        cardHifzTitle: "Hafazan Baharu & Tasmi'",
         cardHifzDesc: "Catatkan surah, ayat/muka surat, status tasmi' serta catatan penyemak.",
         lblHifzDone: "Selesai Tasmi'",
-        lblHifzDate: "Tarikh Rekod Hafazan & Tasmi':",
+        lblHifzDate: 'Tarikh Rekod Hafazan Baharu (Hari / Tarikh / Bulan / Tahun):',
         lblHifzSurah: 'Nama Surah',
         lblHifzAyat: 'Ayat / Muka Surat',
         lblHifzStatus: "Status Tasmi'",
         lblHifzVerifier: 'Catatan / Nama Guru & Ibu Bapa',
-        btnSaveHifz: 'Simpan Rekod Hafazan',
+        btnSaveHifz: 'Simpan Hafazan Baharu',
         btnSaveAll: 'Simpan Semua Rekod Harian',
-        schedHeading: 'Jadual Kemajuan 30 Hari',
+        quranHeading: 'Bacaan Al-Quran',
+        qmodeAyah: 'Ikut Ayat',
+        qmodePage: 'Ikut Muka Surat',
+        qmodeMaqra: "Ikut Maqra' / Rub'",
+        qmodeJuz: 'Ikut Juzuk',
+        lblQSurah: 'Pilih Surah (1–114)',
+        lblQStart: 'Ayat Mula',
+        lblQEnd: 'Ayat Akhir',
+        btnQLoadAyah: 'Papar Ayat',
+        lblQPage: 'Muka Surat (1–604)',
+        lblQMaqra: "Maqra' / Rub' (1–240)",
+        lblQJuz: 'Juzuk (1–30)',
+        btnQLoad: 'Papar',
+        qLoading: 'Memuatkan ayat Al-Quran...',
+        qError: 'Gagal memuatkan ayat Al-Quran. Sila semak sambungan internet anda dan cuba lagi.',
+        qPrev: '← Sebelumnya',
+        qNext: 'Seterusnya →',
+        qMetaJuz: (n) => `Juzuk ${n}`,
+        qMetaPage: (n) => `M/S ${n}`,
+        qMetaMaqra: (n) => `Maqra' ${n}`,
+        schedHeading: 'Jadual 30 Hari',
         schedSub: 'Klik mana-mana baris untuk membuka dan mengemas kini rekod hari tersebut.',
+        lblSchedFilter: 'Tapis / Lihat Mengikut Tarikh (Pilihan):',
+        btnSchedApply: 'Tapis Tarikh Ini',
+        btnSchedClear: 'Papar Semua 30 Hari',
         thDayNo: 'Hari',
         thDate: 'Hari / Tarikh / Bulan / Tahun',
         thMurajaah: 'Murajaah',
         thTilawah: 'Tilawah',
-        thHifz: "Hafazan & Tasmi'",
+        thHifz: 'Hafazan Baharu',
         thStatus: 'Kemajuan',
+        schedEmpty: 'Tiada rekod dijumpai bagi tarikh yang ditapis.',
         profHeading: 'Profil Murid & Laporan Rasmi',
         profSub: 'Lengkapkan butiran diri murid untuk paparan sijil dan cetakan laporan.',
         lblProfFullname: 'Nama Penuh Murid',
         lblProfClass: 'Kelas / Halaqah',
         lblProfSchool: 'Sekolah / Institusi',
         lblProfGrade: 'Kategori / Tingkatan',
-        lblProfStartdate: 'Tarikh Mula Program (Hari, Tarikh, Bulan & Tahun):',
-        btnSaveProfile: 'Simpan Profil Murid',
-        btnPrint: 'Cetak / Simpan PDF Laporan',
-        navToday: 'Rekod Harian',
+        lblProfStartdate: 'Tarikh Mula Program (Hari / Tarikh / Bulan / Tahun):',
+        btnSaveProfile: 'Simpan Profil',
+        btnPrint: 'Cetak / Simpan PDF',
+        navToday: 'Hari Ini',
+        navQuran: 'Bacaan Al-Quran',
         navSchedule: 'Jadual 30 Hari',
         navProfile: 'Profil & Cetak',
-        confirmSaveTitle: 'Sahkan Simpan Rekod?',
-        confirmSaveDesc: 'Sila semak butiran dan tarikh sebelum mengesahkan simpanan:',
+        confirmSaveTitle: 'Sahkan Simpan?',
+        confirmSaveDesc: 'Sila semak maklumat dan tarikh sebelum mengesahkan simpanan:',
         confirmCancel: 'Batal',
         confirmProceed: 'Ya, Simpan',
-        toastSaved: '✓ Rekod telah disahkan & berjaya disimpan!',
+        toastSaved: '✓ Rekod disahkan & berjaya disimpan!',
         errUserTaken: 'Nama pengguna sudah didaftarkan. Sila pilih nama lain atau log masuk.',
         errInvalidLogin: 'Nama pengguna atau kata laluan tidak tepat.',
         statusMumtaz: 'Mumtaz (Cemerlang)',
         statusJayyid: 'Jayyid (Baik)',
         statusUlang: 'Perlu Ulang',
-        statusBelum: "Belum Tasmi'",
-        statusDone: 'Selesai',
-        statusNotYet: 'Belum'
+        statusBelum: "Belum Tasmi'"
       },
       en: {
         dir: 'ltr',
@@ -579,6 +811,13 @@
         lblLoginPass: 'Password *',
         btnLoginSubmit: 'Login Now →',
         pleaseLogin: 'Please sign in...',
+        btnInstall: 'Install App',
+        installTitle: 'Install MyHifz Dawwam',
+        installAndroidTitle: '1. Android Phone (Google Chrome)',
+        installAndroidDesc: 'Tap the 3-dot icon (⋮) at the top right of Chrome, then choose "Add to Home screen" or "Install app".',
+        installIosTitle: '2. iPhone / iPad (Safari)',
+        installIosDesc: 'Tap the Share icon at the bottom of Safari, scroll down and choose "Add to Home Screen".',
+        btnClose: 'Close',
         btnLogout: 'Sign Out',
         statOverall: '30-Day Progress',
         statOverallSub: (done) => `${done} / 90 tasks completed`,
@@ -590,7 +829,6 @@
         badgeActiveRecord: 'Active Daily Record',
         dayHeading: (d) => `Day ${d}`,
         lblSelectDay: 'Select Program Day:',
-        lblGlobalDateTitle: 'Main Record Date (Day, Date, Month & Year):',
         lblDayName: 'Day',
         lblDayNum: 'Date',
         lblMonth: 'Month',
@@ -598,50 +836,75 @@
         cardMurajaahTitle: 'Previous Memorization Revision',
         cardMurajaahDesc: 'Record juzuk, surah or pages revised.',
         lblMurajaahDone: 'Done',
-        lblMurajaahDate: 'Revision Record Date:',
+        lblMurajaahDate: 'Revision Record Date (Day / Date / Month / Year):',
         lblMurajaahJuz: 'Juzuk',
         lblMurajaahSurah: 'Surah',
         lblMurajaahPage: 'Pages',
-        btnSaveMurajaah: 'Save Revision Record',
-        cardTilawahTitle: 'Quran Tilawah (1 Juzuk / Day)',
+        btnSaveMurajaah: 'Save Revision',
+        cardTilawahTitle: 'Quran Tilawah',
         cardTilawahDesc: 'Check first and second half targeting 30 Juzuk Khatam.',
         lblTilawahDone: 'Done',
-        lblTilawahDate: 'Tilawah Record Date:',
+        lblTilawahDate: 'Tilawah Record Date (Day / Date / Month / Year):',
         lblTilawahJuz: 'Tilawah Juzuk',
         lblTilawahH1: 'First Half',
         lblTilawahH2: 'Second Half',
-        btnSaveTilawah: 'Save Tilawah Record',
+        btnSaveTilawah: 'Save Tilawah',
         cardHifzTitle: "New Memorization & Tasmi'",
         cardHifzDesc: "Record surah, verses/pages, tasmi' status and teacher/parent notes.",
         lblHifzDone: "Tasmi' Done",
-        lblHifzDate: "Memorization & Tasmi' Date:",
+        lblHifzDate: 'New Memorization Date (Day / Date / Month / Year):',
         lblHifzSurah: 'Surah Name',
         lblHifzAyat: 'Verses / Page',
         lblHifzStatus: "Tasmi' Status",
         lblHifzVerifier: 'Notes / Teacher & Parent Name',
-        btnSaveHifz: 'Save Hifz Record',
+        btnSaveHifz: 'Save New Hifz',
         btnSaveAll: 'Save All Daily Records',
-        schedHeading: '30-Day Progress Schedule',
+        quranHeading: 'Quran Reader',
+        qmodeAyah: 'By Ayah',
+        qmodePage: 'By Page',
+        qmodeMaqra: "By Maqra' / Rub'",
+        qmodeJuz: 'By Juz',
+        lblQSurah: 'Select Surah (1–114)',
+        lblQStart: 'Start Ayah',
+        lblQEnd: 'End Ayah',
+        btnQLoadAyah: 'Show Verses',
+        lblQPage: 'Page Number (1–604)',
+        lblQMaqra: "Maqra' / Rub' (1–240)",
+        lblQJuz: 'Juz (1–30)',
+        btnQLoad: 'Load',
+        qLoading: 'Loading Quran verses...',
+        qError: 'Failed to load Quran verses. Please check your internet connection and try again.',
+        qPrev: '← Previous',
+        qNext: 'Next →',
+        qMetaJuz: (n) => `Juz ${n}`,
+        qMetaPage: (n) => `Page ${n}`,
+        qMetaMaqra: (n) => `Maqra' ${n}`,
+        schedHeading: '30-Day Schedule',
         schedSub: 'Click any row to open and edit that day’s record.',
+        lblSchedFilter: 'Filter / View by Date (Optional):',
+        btnSchedApply: 'Filter This Date',
+        btnSchedClear: 'Show All 30 Days',
         thDayNo: 'Day',
         thDate: 'Day / Date / Month / Year',
         thMurajaah: 'Revision',
         thTilawah: 'Tilawah',
-        thHifz: "Hifz & Tasmi'",
+        thHifz: 'New Hifz',
         thStatus: 'Progress',
+        schedEmpty: 'No records found for the selected date.',
         profHeading: 'Student Profile & Official Report',
         profSub: 'Complete student details for official certificate and printable report.',
         lblProfFullname: 'Student Full Name',
         lblProfClass: 'Class / Halaqah',
         lblProfSchool: 'School / Institution',
         lblProfGrade: 'Category / Form',
-        lblProfStartdate: 'Program Start Date (Day, Date, Month & Year):',
-        btnSaveProfile: 'Save Student Profile',
-        btnPrint: 'Print / Save PDF Report',
-        navToday: 'Daily Record',
+        lblProfStartdate: 'Program Start Date (Day / Date / Month / Year):',
+        btnSaveProfile: 'Save Profile',
+        btnPrint: 'Print / Save PDF',
+        navToday: 'Today',
+        navQuran: 'Quran Reader',
         navSchedule: '30-Day Schedule',
         navProfile: 'Profile & Print',
-        confirmSaveTitle: 'Confirm Save Record?',
+        confirmSaveTitle: 'Confirm Save?',
         confirmSaveDesc: 'Please review details and date before confirming save:',
         confirmCancel: 'Cancel',
         confirmProceed: 'Yes, Save',
@@ -651,9 +914,7 @@
         statusMumtaz: 'Mumtaz (Excellent)',
         statusJayyid: 'Jayyid (Good)',
         statusUlang: 'Needs Revision',
-        statusBelum: 'Not Yet',
-        statusDone: 'Done',
-        statusNotYet: 'Pending'
+        statusBelum: 'Not Yet'
       },
       ar: {
         dir: 'rtl',
@@ -668,6 +929,13 @@
         lblLoginPass: 'كلمة المرور *',
         btnLoginSubmit: 'دخول الآن ←',
         pleaseLogin: 'يرجى تسجيل الدخول...',
+        btnInstall: 'تثبيت التطبيق',
+        installTitle: 'تثبيت تطبيق MyHifz Dawwam',
+        installAndroidTitle: '١. هواتف أندرويد (Google Chrome)',
+        installAndroidDesc: 'اضغط على النقاط الثلاث (⋮) أعلى اليمين ثم اختر "Add to Home screen" أو "Install app".',
+        installIosTitle: '٢. آيفون / آيباد (Safari)',
+        installIosDesc: 'اضغط على زر المشاركة (Share) أسفل الشاشة ثم اختر "Add to Home Screen".',
+        btnClose: 'إغلاق',
         btnLogout: 'تسجيل الخروج',
         statOverall: 'تقدم ٣٠ يوماً',
         statOverallSub: (done) => `تم إنجاز ${done} من ٩٠ مهمة`,
@@ -679,7 +947,6 @@
         badgeActiveRecord: 'السجل اليومي النشط',
         dayHeading: (d) => `اليوم ${d}`,
         lblSelectDay: 'اختر يوم البرنامج:',
-        lblGlobalDateTitle: 'تاريخ السجل الرئيسي (اليوم، التاريخ، الشهر والسنة):',
         lblDayName: 'اليوم',
         lblDayNum: 'التاريخ',
         lblMonth: 'الشهر',
@@ -687,47 +954,72 @@
         cardMurajaahTitle: 'مراجعة المحفوظ السابق',
         cardMurajaahDesc: 'سجّل الجزء أو السورة أو الصفحات التي تمت مراجعتها.',
         lblMurajaahDone: 'تم',
-        lblMurajaahDate: 'تاريخ سجل المراجعة:',
+        lblMurajaahDate: 'تاريخ سجل المراجعة (اليوم / التاريخ / الشهر / السنة):',
         lblMurajaahJuz: 'الجزء',
         lblMurajaahSurah: 'السورة',
         lblMurajaahPage: 'الصفحة',
-        btnSaveMurajaah: 'حفظ سجل المراجعة',
-        cardTilawahTitle: 'تلاوة القرآن الكريم (جزء واحد يومياً)',
+        btnSaveMurajaah: 'حفظ المراجعة',
+        cardTilawahTitle: 'تلاوة القرآن الكريم',
         cardTilawahDesc: 'حدد النصف الأول والنصف الثاني لإتمام ختم ٣٠ جزءاً.',
         lblTilawahDone: 'تم',
-        lblTilawahDate: 'تاريخ سجل التلاوة:',
+        lblTilawahDate: 'تاريخ سجل التلاوة (اليوم / التاريخ / الشهر / السنة):',
         lblTilawahJuz: 'جزء التلاوة',
         lblTilawahH1: 'النصف الأول',
         lblTilawahH2: 'النصف الثاني',
-        btnSaveTilawah: 'حفظ سجل التلاوة',
+        btnSaveTilawah: 'حفظ التلاوة',
         cardHifzTitle: 'الحفظ الجديد والتسميع',
         cardHifzDesc: 'سجّل السورة والآيات وحالة التسميع وملاحظات المعلم أو ولي الأمر.',
         lblHifzDone: 'تم التسميع',
-        lblHifzDate: 'تاريخ الحفظ والتسميع:',
+        lblHifzDate: 'تاريخ الحفظ الجديد (اليوم / التاريخ / الشهر / السنة):',
         lblHifzSurah: 'اسم السورة',
         lblHifzAyat: 'الآيات / الصفحة',
         lblHifzStatus: 'حالة التسميع',
         lblHifzVerifier: 'ملاحظات / اسم المعلم أو ولي الأمر',
-        btnSaveHifz: 'حفظ سجل الحفظ',
+        btnSaveHifz: 'حفظ الحفظ الجديد',
         btnSaveAll: 'حفظ جميع السجلات اليومية',
-        schedHeading: 'جدول الإنجاز لـ ٣٠ يوماً',
+        quranHeading: 'قراءة القرآن الكريم',
+        qmodeAyah: 'حسب الآية',
+        qmodePage: 'حسب الصفحة',
+        qmodeMaqra: 'حسب الربع / المقرأ',
+        qmodeJuz: 'حسب الجزء',
+        lblQSurah: 'اختر السورة (١–١١٤)',
+        lblQStart: 'من الآية',
+        lblQEnd: 'إلى الآية',
+        btnQLoadAyah: 'عرض الآيات',
+        lblQPage: 'رقم الصفحة (١–٦٠٤)',
+        lblQMaqra: 'الربع / المقرأ (١–٢٤٠)',
+        lblQJuz: 'الجزء (١–٣٠)',
+        btnQLoad: 'عرض',
+        qLoading: 'جارٍ تحميل الآيات الكريمة...',
+        qError: 'تعذر تحميل الآيات. يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.',
+        qPrev: '← السابق',
+        qNext: 'التالي →',
+        qMetaJuz: (n) => `الجزء ${n}`,
+        qMetaPage: (n) => `صفحة ${n}`,
+        qMetaMaqra: (n) => `الربع ${n}`,
+        schedHeading: 'جدول ٣٠ يوماً',
         schedSub: 'اضغط على أي صف لفتح السجل وتعديله.',
+        lblSchedFilter: 'تصفية حسب التاريخ (اختياري):',
+        btnSchedApply: 'تصفية هذا التاريخ',
+        btnSchedClear: 'عرض كل ٣٠ يوماً',
         thDayNo: 'اليوم',
         thDate: 'اليوم / التاريخ / الشهر / السنة',
         thMurajaah: 'المراجعة',
         thTilawah: 'التلاوة',
-        thHifz: 'الحفظ والتسميع',
+        thHifz: 'الحفظ الجديد',
         thStatus: 'الإنجاز',
+        schedEmpty: 'لا توجد سجلات لهذا التاريخ.',
         profHeading: 'ملف الطالب والتقرير الرسمي',
         profSub: 'أكمل بيانات الطالب لعرضها في التقرير المطبوع.',
         lblProfFullname: 'الاسم الكامل للطالب',
         lblProfClass: 'الفصل / الحلقة',
         lblProfSchool: 'المدرسة / المعهد',
         lblProfGrade: 'المستوى / الصف',
-        lblProfStartdate: 'تاريخ بدء البرنامج (اليوم، التاريخ، الشهر والسنة):',
-        btnSaveProfile: 'حفظ ملف الطالب',
-        btnPrint: 'طباعة / حفظ التقرير PDF',
-        navToday: 'السجل اليومي',
+        lblProfStartdate: 'تاريخ بدء البرنامج (اليوم / التاريخ / الشهر / السنة):',
+        btnSaveProfile: 'حفظ الملف',
+        btnPrint: 'طباعة / حفظ PDF',
+        navToday: 'اليوم',
+        navQuran: 'القرآن',
         navSchedule: 'جدول ٣٠ يوماً',
         navProfile: 'الملف والطباعة',
         confirmSaveTitle: 'تأكيد الحفظ؟',
@@ -740,14 +1032,13 @@
         statusMumtaz: 'ممتاز',
         statusJayyid: 'جيد',
         statusUlang: 'يحتاج إعادة',
-        statusBelum: 'لم يسمّع بعد',
-        statusDone: 'مكتمل',
-        statusNotYet: 'قيد الانتظار'
+        statusBelum: 'لم يسمّع بعد'
       }
     };
 
     function t() { return TRANSLATIONS[currentLang] || TRANSLATIONS.ms; }
 
+    /* ==================== DATE HELPERS (Day / Date / Month / Year) ==================== */
     function getTodayDateObj() {
       const now = new Date();
       return makeDateObj(now.getDate(), now.getMonth() + 1, now.getFullYear());
@@ -770,7 +1061,8 @@
       return {
         dayName,
         full: `${dayName}, ${dObj.day} ${monthName} ${dObj.year}`,
-        short: `${dObj.day} ${monthName} ${dObj.year}`
+        short: `${dObj.day} ${monthName} ${dObj.year}`,
+        isoDate: dObj.isoDate
       };
     }
 
@@ -788,7 +1080,7 @@
         monthOpts += `<option value="${i}" ${i === dObj.month ? 'selected' : ''}>${MONTHS[currentLang][i - 1]}</option>`;
       }
       let yearOpts = '';
-      for (let y = 2024; y <= 2035; y++) {
+      for (let y = 2024; y <= 2030; y++) {
         yearOpts += `<option value="${y}" ${y === dObj.year ? 'selected' : ''}>${y}</option>`;
       }
 
@@ -827,14 +1119,9 @@
       const nameInput = document.getElementById(`${prefix}-dayname`);
       if (dayInput && Number(dayInput.value) !== dObj.day) dayInput.value = String(dObj.day);
       if (nameInput) nameInput.value = DAYS_OF_WEEK[currentLang][dObj.weekIdx];
-
-      if (prefix === 'picker-global') {
-        const formatted = formatDateLocalized(dObj);
-        document.getElementById('stat-current-date').textContent = formatted.short;
-        document.getElementById('stat-current-day').textContent = formatted.dayName;
-      }
     }
 
+    /* ==================== MULTILINGUAL ==================== */
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem(LANG_KEY, lang);
@@ -854,8 +1141,8 @@
           ? 'px-2.5 py-1 rounded-lg bg-emerald-800 text-white transition cursor-pointer'
           : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
         if (tBtn) tBtn.className = code === currentLang
-          ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer'
-          : 'px-2.5 py-1 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
+          ? 'px-2 py-0.5 rounded-lg bg-amber-400 text-emerald-950 transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-emerald-100 hover:text-white transition cursor-pointer';
       });
 
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -870,6 +1157,13 @@
       setTxt('lbl-login-password', tr.lblLoginPass);
       setTxt('btn-submit-login', tr.btnLoginSubmit);
       if (!currentUser) setTxt('header-student-summary', tr.pleaseLogin);
+      setTxt('btn-top-install', tr.btnInstall);
+      setTxt('install-title', tr.installTitle);
+      setTxt('install-android-title', tr.installAndroidTitle);
+      setTxt('install-android-desc', tr.installAndroidDesc);
+      setTxt('install-ios-title', tr.installIosTitle);
+      setTxt('install-ios-desc', tr.installIosDesc);
+      setTxt('btn-close-install', tr.btnClose);
       setTxt('btn-top-logout', tr.btnLogout);
 
       setTxt('stat-lbl-overall', tr.statOverall);
@@ -882,7 +1176,6 @@
       setTxt('badge-active-record', tr.badgeActiveRecord);
       setTxt('today-heading', tr.dayHeading(selectedDay));
       setTxt('lbl-select-day', tr.lblSelectDay);
-      setTxt('lbl-global-date-title', tr.lblGlobalDateTitle);
 
       setTxt('card-murajaah-title', tr.cardMurajaahTitle);
       setTxt('card-murajaah-desc', tr.cardMurajaahDesc);
@@ -913,8 +1206,30 @@
       setTxt('btn-save-hifz', tr.btnSaveHifz);
       setTxt('btn-save-all', tr.btnSaveAll);
 
+      setTxt('quran-heading', tr.quranHeading);
+      setTxt('qmode-ayah', tr.qmodeAyah);
+      setTxt('qmode-page', tr.qmodePage);
+      setTxt('qmode-maqra', tr.qmodeMaqra);
+      setTxt('qmode-juz', tr.qmodeJuz);
+      setTxt('lbl-q-surah', tr.lblQSurah);
+      setTxt('lbl-q-start', tr.lblQStart);
+      setTxt('lbl-q-end', tr.lblQEnd);
+      setTxt('btn-q-load-ayah', tr.btnQLoadAyah);
+      setTxt('lbl-q-page', tr.lblQPage);
+      setTxt('lbl-q-maqra', tr.lblQMaqra);
+      setTxt('lbl-q-juz', tr.lblQJuz);
+      setTxt('btn-q-load-page', tr.btnQLoad);
+      setTxt('btn-q-load-maqra', tr.btnQLoad);
+      setTxt('btn-q-load-juz', tr.btnQLoad);
+      setTxt('quran-loading-txt', tr.qLoading);
+      setTxt('btn-q-prev', tr.qPrev);
+      setTxt('btn-q-next', tr.qNext);
+
       setTxt('sched-heading', tr.schedHeading);
       setTxt('sched-sub', tr.schedSub);
+      setTxt('lbl-sched-filter', tr.lblSchedFilter);
+      setTxt('btn-sched-apply-filter', tr.btnSchedApply);
+      setTxt('btn-sched-clear-filter', tr.btnSchedClear);
       setTxt('th-dayno', tr.thDayNo);
       setTxt('th-date', tr.thDate);
       setTxt('th-murajaah', tr.thMurajaah);
@@ -933,6 +1248,7 @@
       setTxt('btn-print', tr.btnPrint);
 
       setTxt('nav-lbl-today', tr.navToday);
+      setTxt('nav-lbl-quran', tr.navQuran);
       setTxt('nav-lbl-schedule', tr.navSchedule);
       setTxt('nav-lbl-profile', tr.navProfile);
 
@@ -950,12 +1266,14 @@
       }
     }
 
+    /* ==================== LOCAL STORAGE DB & AUTH ==================== */
     function loadDB() {
       try { return JSON.parse(localStorage.getItem(DB_KEY)) || {}; }
       catch (e) { return {}; }
     }
-
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    function saveDB(db) {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    }
 
     function createEmptyDays() {
       const today = getTodayDateObj();
@@ -1050,20 +1368,9 @@
       saveDB(db);
     }
 
-    function switchView(viewName) {
-      ['today', 'schedule', 'profile'].forEach((v) => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
-        const btn = document.getElementById(`nav-${v}`);
-        btn.className = v === viewName
-          ? 'py-3.5 flex flex-col items-center justify-center text-emerald-800 font-bold text-xs border-t-2 border-emerald-800 cursor-pointer'
-          : 'py-3.5 flex flex-col items-center justify-center text-slate-500 font-semibold text-xs border-t-2 border-transparent cursor-pointer';
-      });
-    }
-
-    function changeSelectedDay(dayVal) {
-      selectedDay = Number(dayVal) || 1;
-      renderTodayView();
-    }
+    /* ==================== MODALS & TOAST ==================== */
+    function openInstallModal() { document.getElementById('install-app-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-app-modal').classList.add('hidden'); }
 
     function showToast(msg) {
       const box = document.getElementById('toast-box');
@@ -1080,21 +1387,16 @@
       let summaryHTML = '';
 
       if (context === 'murajaah') {
-        const dStr = formatDateLocalized(readDatePicker('picker-murajaah')).full;
-        summaryHTML = `<strong>${tr.cardMurajaahTitle}</strong><br>${dStr}`;
+        summaryHTML = `<strong>${tr.cardMurajaahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-murajaah')).full}`;
       } else if (context === 'tilawah') {
-        const dStr = formatDateLocalized(readDatePicker('picker-tilawah')).full;
-        summaryHTML = `<strong>${tr.cardTilawahTitle}</strong><br>${dStr}`;
+        summaryHTML = `<strong>${tr.cardTilawahTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-tilawah')).full}`;
       } else if (context === 'hifz') {
-        const dStr = formatDateLocalized(readDatePicker('picker-hifz')).full;
-        summaryHTML = `<strong>${tr.cardHifzTitle}</strong><br>${dStr}`;
+        summaryHTML = `<strong>${tr.cardHifzTitle}</strong><br>${formatDateLocalized(readDatePicker('picker-hifz')).full}`;
       } else if (context === 'all') {
-        const dStr = formatDateLocalized(readDatePicker('picker-global')).full;
-        summaryHTML = `<strong>${tr.dayHeading(selectedDay)} — ${tr.btnSaveAll}</strong><br>${dStr}`;
+        summaryHTML = `<strong>${tr.dayHeading(selectedDay)} — ${tr.btnSaveAll}</strong><br>${formatDateLocalized(readDatePicker('picker-hifz')).full}`;
       } else if (context === 'profile') {
-        const dStr = formatDateLocalized(readDatePicker('picker-profile')).full;
         const nm = document.getElementById('prof-fullname').value || currentUser.username;
-        summaryHTML = `<strong>${nm}</strong><br>${tr.lblProfStartdate} ${dStr}`;
+        summaryHTML = `<strong>${nm}</strong><br>${tr.lblProfStartdate} ${formatDateLocalized(readDatePicker('picker-profile')).full}`;
       }
 
       document.getElementById('confirm-save-summary').innerHTML = summaryHTML;
@@ -1110,35 +1412,38 @@
       const d = currentUser.days[selectedDay];
 
       if (pendingSaveContext === 'murajaah' || pendingSaveContext === 'all') {
+        const mDate = readDatePicker('picker-murajaah');
         d.murajaah = {
           done: document.getElementById('today-murajaah-done').checked,
           juz: document.getElementById('today-murajaah-juz').value.trim(),
           surah: document.getElementById('today-murajaah-surah').value.trim(),
           page: document.getElementById('today-murajaah-page').value.trim(),
-          date: readDatePicker('picker-murajaah')
+          date: mDate
         };
+        d.date = mDate;
       }
       if (pendingSaveContext === 'tilawah' || pendingSaveContext === 'all') {
+        const tiDate = readDatePicker('picker-tilawah');
         d.tilawah = {
           done: document.getElementById('today-tilawah-done').checked,
           juz: document.getElementById('today-tilawah-juz').value.trim(),
           h1: document.getElementById('today-tilawah-h1').checked,
           h2: document.getElementById('today-tilawah-h2').checked,
-          date: readDatePicker('picker-tilawah')
+          date: tiDate
         };
+        d.date = tiDate;
       }
       if (pendingSaveContext === 'hifz' || pendingSaveContext === 'all') {
+        const hDate = readDatePicker('picker-hifz');
         d.hifz = {
           done: document.getElementById('today-hifz-done').checked,
           surah: document.getElementById('today-hifz-surah').value.trim(),
           ayat: document.getElementById('today-hifz-ayat').value.trim(),
           status: document.getElementById('today-hifz-status').value,
           verifier: document.getElementById('today-hifz-verifier').value.trim(),
-          date: readDatePicker('picker-hifz')
+          date: hDate
         };
-      }
-      if (pendingSaveContext === 'all') {
-        d.date = readDatePicker('picker-global');
+        d.date = hDate;
       }
       if (pendingSaveContext === 'profile') {
         currentUser.profile = {
@@ -1156,6 +1461,29 @@
       showToast(t().toastSaved);
     }
 
+    /* ==================== NAVIGATION ==================== */
+    function switchView(viewName) {
+      ['today', 'quran', 'schedule', 'profile'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const btn = document.getElementById(`nav-${v}`);
+        btn.className = v === viewName
+          ? 'py-3 flex flex-col items-center justify-center gap-0.5 text-emerald-800 font-bold text-[11px] sm:text-xs border-t-2 border-emerald-800 cursor-pointer'
+          : 'py-3 flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold text-[11px] sm:text-xs border-t-2 border-transparent cursor-pointer';
+      });
+      document.getElementById('kpi-section').classList.toggle('hidden', viewName === 'quran');
+
+      if (viewName === 'quran' && !quranInitialized) {
+        initQuranReader();
+      }
+    }
+
+    function changeSelectedDay(dayVal) {
+      selectedDay = Number(dayVal) || 1;
+      renderTodayView();
+      renderStats();
+    }
+
+    /* ==================== RENDER DASHBOARD, SCHEDULE & PROFILE ==================== */
     function statusLabel(code) {
       const tr = t();
       if (code === 'mumtaz') return tr.statusMumtaz;
@@ -1206,10 +1534,9 @@
       document.getElementById('today-heading').textContent = t().dayHeading(selectedDay);
       document.getElementById('day-selector').value = String(selectedDay);
 
-      document.getElementById('picker-global').innerHTML = buildDatePickerHTML('picker-global', d.date || getTodayDateObj());
-      document.getElementById('picker-murajaah').innerHTML = buildDatePickerHTML('picker-murajaah', d.murajaah?.date || getTodayDateObj());
-      document.getElementById('picker-tilawah').innerHTML = buildDatePickerHTML('picker-tilawah', d.tilawah?.date || getTodayDateObj());
-      document.getElementById('picker-hifz').innerHTML = buildDatePickerHTML('picker-hifz', d.hifz?.date || getTodayDateObj());
+      document.getElementById('picker-murajaah').innerHTML = buildDatePickerHTML('picker-murajaah', d.murajaah?.date || d.date || getTodayDateObj());
+      document.getElementById('picker-tilawah').innerHTML = buildDatePickerHTML('picker-tilawah', d.tilawah?.date || d.date || getTodayDateObj());
+      document.getElementById('picker-hifz').innerHTML = buildDatePickerHTML('picker-hifz', d.hifz?.date || d.date || getTodayDateObj());
 
       document.getElementById('today-murajaah-done').checked = !!d.murajaah?.done;
       document.getElementById('today-murajaah-juz').value = d.murajaah?.juz || '';
@@ -1228,16 +1555,39 @@
       document.getElementById('today-hifz-verifier').value = d.hifz?.verifier || '';
     }
 
+    function applyScheduleFilter() {
+      const fDate = readDatePicker('picker-schedule');
+      scheduleFilterIso = fDate.isoDate;
+      document.getElementById('btn-sched-clear-filter').classList.remove('hidden');
+      renderScheduleTable();
+    }
+
+    function clearScheduleFilter() {
+      scheduleFilterIso = null;
+      document.getElementById('btn-sched-clear-filter').classList.add('hidden');
+      renderScheduleTable();
+    }
+
     function renderScheduleTable() {
       if (!currentUser) return;
       const tr = t();
+      document.getElementById('picker-schedule').innerHTML = buildDatePickerHTML('picker-schedule', getTodayDateObj());
+
       const tbody = document.getElementById('schedule-table-body');
       tbody.innerHTML = '';
+      let rowsShown = 0;
 
       for (let i = 1; i <= 30; i++) {
         const d = currentUser.days[i];
+        const dtObj = d.date || getTodayDateObj();
+        const formatted = formatDateLocalized(dtObj);
+
+        if (scheduleFilterIso && formatted.isoDate !== scheduleFilterIso) {
+          continue;
+        }
+        rowsShown++;
         const count = (d.murajaah?.done ? 1 : 0) + (d.tilawah?.done ? 1 : 0) + (d.hifz?.done ? 1 : 0);
-        const dtStr = formatDateLocalized(d.date || getTodayDateObj()).full;
+        const hifzDetail = [d.hifz?.surah, d.hifz?.ayat].filter(Boolean).join(' • ') || '-';
 
         const row = document.createElement('tr');
         row.className = 'hover:bg-emerald-50/70 cursor-pointer transition';
@@ -1249,13 +1599,17 @@
         };
         row.innerHTML = `
           <td class="px-3 py-3 font-extrabold text-emerald-900 whitespace-nowrap">${tr.dayHeading(i)}</td>
-          <td class="px-3 py-3 text-slate-700 font-medium whitespace-nowrap">${dtStr}</td>
+          <td class="px-3 py-3 text-slate-700 font-medium whitespace-nowrap">${formatted.full}</td>
           <td class="px-3 py-3 text-center">${d.murajaah?.done ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">✓</span>' : '<span class="text-slate-300">-</span>'}</td>
           <td class="px-3 py-3 text-center">${d.tilawah?.done ? '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 font-bold">✓</span>' : '<span class="text-slate-300">-</span>'}</td>
-          <td class="px-3 py-3 text-center">${d.hifz?.done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">✓</span>' : '<span class="text-slate-300">-</span>'}</td>
+          <td class="px-3 py-3 text-slate-700 font-medium whitespace-nowrap">${d.hifz?.done ? '<span class="text-emerald-700 font-bold">✓ </span>' : ''}${hifzDetail}</td>
           <td class="px-3 py-3 text-center font-bold ${count === 3 ? 'text-emerald-800' : 'text-slate-600'}">${count}/3</td>
         `;
         tbody.appendChild(row);
+      }
+
+      if (rowsShown === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500 font-medium">${tr.schedEmpty}</td></tr>`;
       }
     }
 
@@ -1288,7 +1642,223 @@
       renderProfileView();
     }
 
+    /* ==================== QURAN READER (ARABIC UTHMANI ONLY) ==================== */
+    function toArabicIndicDigits(num) {
+      return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+
+    function loadQuranCache() {
+      try { quranMemoryCache = JSON.parse(localStorage.getItem(QURAN_CACHE_KEY)) || {}; }
+      catch (e) { quranMemoryCache = {}; }
+    }
+
+    function saveQuranCache(key, data) {
+      quranMemoryCache[key] = data;
+      try {
+        // Keep cache size safe for localStorage
+        const keys = Object.keys(quranMemoryCache);
+        if (keys.length > 25) delete quranMemoryCache[keys[0]];
+        localStorage.setItem(QURAN_CACHE_KEY, JSON.stringify(quranMemoryCache));
+      } catch (e) {}
+    }
+
+    async function fetchWithCache(cacheKey, url) {
+      if (quranMemoryCache[cacheKey]) return quranMemoryCache[cacheKey];
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Network error');
+      const json = await res.json();
+      if (json.code !== 200 || !json.data) throw new Error('Invalid API response');
+      saveQuranCache(cacheKey, json.data);
+      return json.data;
+    }
+
+    async function initQuranReader() {
+      quranInitialized = true;
+      loadQuranCache();
+
+      // Populate Juz dropdown (1-30)
+      const juzSel = document.getElementById('q-juz-select');
+      juzSel.innerHTML = '';
+      for (let j = 1; j <= 30; j++) {
+        const opt = document.createElement('option');
+        opt.value = String(j);
+        opt.textContent = `Juzuk ${j}`;
+        juzSel.appendChild(opt);
+      }
+
+      // Load Surah list (with localStorage cache & minimal fallback)
+      try {
+        const cachedSurahs = localStorage.getItem(SURAH_LIST_KEY);
+        if (cachedSurahs) {
+          surahList = JSON.parse(cachedSurahs);
+        } else {
+          const res = await fetch('https://api.alquran.cloud/v1/surah');
+          const json = await res.json();
+          if (json.code === 200 && Array.isArray(json.data)) {
+            surahList = json.data;
+            try { localStorage.setItem(SURAH_LIST_KEY, JSON.stringify(surahList)); } catch (e) {}
+          }
+        }
+      } catch (e) {
+        surahList = [{ number: 1, englishName: 'Al-Faatiha', name: 'سُورَةُ ٱلْفَاتِحَةِ', numberOfAyahs: 7 }];
+      }
+
+      populateSurahDropdown();
+      loadQuranContent();
+    }
+
+    function populateSurahDropdown() {
+      const sel = document.getElementById('q-surah-select');
+      sel.innerHTML = '';
+      surahList.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = String(s.number);
+        opt.textContent = `${s.number}. ${s.englishName} (${s.name}) — ${s.numberOfAyahs} ayat`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function onSurahSelectChange() {
+      const sNum = Number(document.getElementById('q-surah-select').value) || 1;
+      const meta = surahList.find(s => s.number === sNum);
+      document.getElementById('q-ayah-start').value = '1';
+      document.getElementById('q-ayah-end').value = String(meta ? Math.min(meta.numberOfAyahs, 20) : 7);
+      loadQuranContent();
+    }
+
+    function switchQuranMode(mode) {
+      quranMode = mode;
+      ['ayah', 'page', 'maqra', 'juz'].forEach((m) => {
+        const pill = document.getElementById(`qmode-${m}`);
+        const ctrl = document.getElementById(`qctrl-${m}`);
+        ctrl.classList.toggle('hidden', m !== mode);
+        pill.className = m === mode
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      });
+      loadQuranContent();
+    }
+
+    function adjustQuranFont(delta) {
+      quranFontSize = Math.min(44, Math.max(18, quranFontSize + delta));
+      document.getElementById('quran-text-content').style.fontSize = `${quranFontSize}px`;
+      document.getElementById('quran-font-label').textContent = `${quranFontSize}px`;
+    }
+
+    function stepQuran(type, delta) {
+      if (type === 'page') {
+        const el = document.getElementById('q-page-input');
+        el.value = String(Math.min(604, Math.max(1, (Number(el.value) || 1) + delta)));
+      } else if (type === 'maqra') {
+        const el = document.getElementById('q-maqra-input');
+        el.value = String(Math.min(240, Math.max(1, (Number(el.value) || 1) + delta)));
+      } else if (type === 'juz') {
+        const el = document.getElementById('q-juz-select');
+        el.value = String(Math.min(30, Math.max(1, (Number(el.value) || 1) + delta)));
+      }
+      loadQuranContent();
+    }
+
+    function navigateQuranContinuous(delta) {
+      if (quranMode === 'ayah') {
+        const el = document.getElementById('q-surah-select');
+        const next = Math.min(surahList.length || 114, Math.max(1, (Number(el.value) || 1) + delta));
+        el.value = String(next);
+        onSurahSelectChange();
+      } else {
+        stepQuran(quranMode, delta);
+      }
+    }
+
+    async function loadQuranContent() {
+      const tr = t();
+      const loading = document.getElementById('quran-loading');
+      const errBox = document.getElementById('quran-error');
+      const readerBox = document.getElementById('quran-reader-box');
+      const metaBar = document.getElementById('quran-meta-bar');
+      const textEl = document.getElementById('quran-text-content');
+
+      loading.classList.remove('hidden');
+      errBox.classList.add('hidden');
+      readerBox.classList.add('hidden');
+      metaBar.classList.add('hidden');
+      textEl.innerHTML = '';
+
+      try {
+        let ayahs = [];
+        let surahTitle = '';
+        let indicatorText = '';
+
+        if (quranMode === 'ayah') {
+          const sNum = Number(document.getElementById('q-surah-select').value) || 1;
+          const start = Math.max(1, Number(document.getElementById('q-ayah-start').value) || 1);
+          const end = Math.max(start, Number(document.getElementById('q-ayah-end').value) || start);
+          const data = await fetchWithCache(`surah_${sNum}`, `https://api.alquran.cloud/v1/surah/${sNum}/quran-uthmani`);
+          surahTitle = `${data.englishName} • ${data.name}`;
+          ayahs = data.ayahs.filter(a => a.numberInSurah >= start && a.numberInSurah <= end);
+          indicatorText = `${data.englishName} (${start}–${end})`;
+        } else if (quranMode === 'page') {
+          const pNum = Math.min(604, Math.max(1, Number(document.getElementById('q-page-input').value) || 1));
+          document.getElementById('q-page-input').value = String(pNum);
+          const data = await fetchWithCache(`page_${pNum}`, `https://api.alquran.cloud/v1/page/${pNum}/quran-uthmani`);
+          ayahs = data.ayahs;
+          surahTitle = ayahs[0]?.surah ? `${ayahs[0].surah.englishName} • ${ayahs[0].surah.name}` : `Page ${pNum}`;
+          indicatorText = tr.qMetaPage(pNum);
+        } else if (quranMode === 'maqra') {
+          const qNum = Math.min(240, Math.max(1, Number(document.getElementById('q-maqra-input').value) || 1));
+          document.getElementById('q-maqra-input').value = String(qNum);
+          const data = await fetchWithCache(`maqra_${qNum}`, `https://api.alquran.cloud/v1/hizbQuarter/${qNum}/quran-uthmani`);
+          ayahs = data.ayahs;
+          surahTitle = ayahs[0]?.surah ? `${ayahs[0].surah.englishName} • ${ayahs[0].surah.name}` : `Maqra' ${qNum}`;
+          indicatorText = tr.qMetaMaqra(qNum);
+        } else if (quranMode === 'juz') {
+          const jNum = Math.min(30, Math.max(1, Number(document.getElementById('q-juz-select').value) || 1));
+          const data = await fetchWithCache(`juz_${jNum}`, `https://api.alquran.cloud/v1/juz/${jNum}/quran-uthmani`);
+          ayahs = data.ayahs;
+          surahTitle = ayahs[0]?.surah ? `${ayahs[0].surah.englishName} • ${ayahs[0].surah.name}` : `Juz ${jNum}`;
+          indicatorText = tr.qMetaJuz(jNum);
+        }
+
+        // Render Metadata Bar
+        if (ayahs.length > 0) {
+          const first = ayahs[0];
+          document.getElementById('qmeta-surah').textContent = surahTitle;
+          document.getElementById('qmeta-juz').textContent = tr.qMetaJuz(first.juz || '-');
+          document.getElementById('qmeta-page').textContent = tr.qMetaPage(first.page || '-');
+          document.getElementById('qmeta-maqra').textContent = tr.qMetaMaqra(first.hizbQuarter || '-');
+          metaBar.classList.remove('hidden');
+        }
+
+        // Render pure Arabic Uthmani verses with Surah header transitions
+        let lastSurahNum = null;
+        let html = '';
+        ayahs.forEach((a) => {
+          const sNum = a.surah ? a.surah.number : null;
+          if (quranMode !== 'ayah' && sNum && sNum !== lastSurahNum) {
+            lastSurahNum = sNum;
+            html += `<div class="my-4 py-2 px-4 rounded-2xl bg-emerald-900 text-amber-200 text-center font-quran text-xl font-bold shadow-sm">${a.surah.name}</div>`;
+          }
+          html += `${a.text} <span class="ayah-badge">﴿${toArabicIndicDigits(a.numberInSurah)}﴾</span> `;
+        });
+
+        textEl.innerHTML = html;
+        textEl.style.fontSize = `${quranFontSize}px`;
+        document.getElementById('quran-bottom-indicator').textContent = indicatorText;
+        readerBox.classList.remove('hidden');
+      } catch (e) {
+        errBox.textContent = tr.qError;
+        errBox.classList.remove('hidden');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    /* ==================== INIT ON LOAD ==================== */
     document.addEventListener('DOMContentLoaded', () => {
+      // Ensure non-auth modals are strictly hidden on load
+      closeInstallModal();
+      closeConfirmSaveModal();
+
       const sel = document.getElementById('day-selector');
       for (let i = 1; i <= 30; i++) {
         const opt = document.createElement('option');
@@ -1298,6 +1868,7 @@
       }
 
       applyTranslations();
+
       const savedUsername = localStorage.getItem(SESSION_KEY);
       const db = loadDB();
       if (savedUsername && db[savedUsername]) {
